@@ -1,0 +1,94 @@
+"use client";
+
+import { useRef } from "react";
+import { contact, navigation } from "./content";
+import { SupportLink } from "./contact-form";
+import { CartButton } from "./shop";
+import { ActionLink, asset, Icon } from "./ui";
+
+function Brand({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <a href="#inicio" className="site-logo" onClick={onNavigate}>
+      <img src={asset("jalp-logo.png")} width={118} height={60} alt="JALP Security, inicio" />
+    </a>
+  );
+}
+
+const menuOrder = [0, 1, 2, 3, 5, 4];
+
+export function SiteHeader() {
+  const menu = useRef<HTMLDialogElement>(null);
+  const closeMenu = () => menu.current?.close();
+
+  return (
+    <header id="inicio">
+      <a className="skip-link" href="#contenido">Ir al contenido</a>
+      <div className="utility-bar">
+        <div className="container utility-inner">
+          <p className="operational">
+            <Icon name="operating-dot" />
+            <span className="desktop-operational">Central operativa · 24 h, los 365 días</span>
+            <span className="mobile-operational">Central operativa 24/365</span>
+          </p>
+          <div className="utility-details">
+            <a className="utility-desktop" href={contact.maps}>{contact.address}</a>
+            <span className="utility-desktop">{contact.hours}</span>
+            <SupportLink />
+          </div>
+        </div>
+      </div>
+      <div className="header-main">
+        <div className="container header-inner">
+          <Brand />
+          <nav className="desktop-nav" aria-label="Navegación principal">
+            {navigation.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}
+          </nav>
+          <div className="header-actions">
+            <a className="header-phone" href={contact.phoneUrl}>{contact.phone}</a>
+            <CartButton />
+            <ActionLink className="header-cta button--compact" href="#contacto" arrow={false}>Pedir asesoramiento</ActionLink>
+            <button
+              className="circle-button circle-button--dark open-menu"
+              type="button"
+              aria-label="Abrir menú"
+              aria-haspopup="dialog"
+              onClick={() => menu.current?.showModal()}
+            >
+              <span /><span /><span />
+            </button>
+          </div>
+        </div>
+      </div>
+      <dialog className="mobile-menu" ref={menu} aria-label="Menú de navegación">
+        <div className="mobile-menu-header">
+          <Brand onNavigate={closeMenu} />
+          <div className="header-actions">
+            <CartButton onOpen={closeMenu} />
+            <button className="circle-button circle-button--dark" type="button" aria-label="Cerrar menú" onClick={closeMenu}>
+              <Icon name="close" />
+            </button>
+          </div>
+        </div>
+        <nav aria-label="Navegación móvil" className="mobile-menu-nav">
+          {menuOrder.map((index) => {
+            const item = navigation[index];
+            return (
+              <a href={item.href} key={item.href} onClick={closeMenu}>
+                {item.label === "FAQ" ? "Preguntas frecuentes" : item.label}
+                <Icon name="menu-arrow" />
+              </a>
+            );
+          })}
+        </nav>
+        <div className="mobile-menu-contact">
+          <ActionLink href="#contacto" onClick={closeMenu}>Pedir asesoramiento</ActionLink>
+          <ActionLink href={contact.phoneUrl} variant="outline">Llamar al {contact.phone}</ActionLink>
+          <div>
+            <SupportLink onNavigate={closeMenu} />
+            <p>{contact.address} · {contact.hours}</p>
+          </div>
+        </div>
+      </dialog>
+    </header>
+  );
+}

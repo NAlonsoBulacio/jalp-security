@@ -1,0 +1,660 @@
+/* Timing and easing from the shared 12-second Figma timeline. */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animation] {
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+
+  [data-animation="heroArcs"] { animation-name: hero-arcs; }
+  [data-animation="heroEllipse"] { animation-name: hero-ellipse-scale, hero-ellipse-translate, hero-ellipse-opacity; }
+  [data-animation="house"] { animation-name: house-opacity, house-transform; }
+  [data-animation="online"] { animation-name: online; }
+  [data-animation="planOutline"] { animation-name: plan-outline; }
+  [data-animation="planLiving"] { animation-name: plan-living; }
+  [data-animation="planGarage"] { animation-name: plan-garage; }
+  [data-animation="planHall"] { animation-name: plan-hall; }
+  [data-animation="planEntry"] { animation-name: plan-entry; }
+  [data-animation="planCameraCone"] { animation-name: plan-camera-cone; }
+  [data-animation="planGarageCone"] { animation-name: plan-garage-cone; }
+  [data-animation="planCamera"] { animation-name: plan-camera; }
+  [data-animation="planGarageSensor"] { animation-name: plan-garage-sensor; }
+  [data-animation="planDoorSensor"] { animation-name: plan-door-sensor; }
+  [data-animation="planControl"] { animation-name: plan-control; }
+  [data-animation="planControlLight"] { animation-name: plan-control-light; }
+  [data-animation="planKeypad"] { animation-name: plan-keypad; }
+  [data-animation="planKeypadSignal"] { animation-name: plan-keypad-signal-opacity, plan-keypad-signal-transform; }
+  [data-animation="roomLiving"] { animation-name: room-living; }
+  [data-animation="roomBedroom"] { animation-name: room-bedroom; }
+  [data-animation="roomKitchen"] { animation-name: room-kitchen; }
+  [data-animation="roomGarage"] { animation-name: room-garage; }
+  [data-animation="roomEntry"] { animation-name: room-entry; }
+  [data-animation="eventDoor"] { animation-name: event-door-opacity, event-door-transform; }
+  [data-animation="eventLiving"] { animation-name: event-living-opacity, event-living-transform; }
+  [data-animation="eventCentral"] { animation-name: event-central-opacity, event-central-transform; }
+  [data-animation="eventStatus"] { animation-name: event-status; }
+  [data-animation="ticker"] { animation-name: ticker; }
+  [data-animation="monitorAlert"] { animation-name: monitor-alert-opacity, monitor-alert-transform; }
+  [data-animation="monitorStepOne"] { animation-name: monitor-step-one; }
+  [data-animation="monitorTextOne"] { animation-name: monitor-text-one; }
+  [data-animation="monitorStepTwo"] { animation-name: monitor-step-two; }
+  [data-animation="monitorTextTwo"] { animation-name: monitor-text-two; }
+  [data-animation="monitorStepThree"] { animation-name: monitor-step-three; }
+  [data-animation="monitorTextThree"] { animation-name: monitor-text-three; }
+  [data-animation="monitorStepFour"] { animation-name: monitor-step-four; }
+  [data-animation="monitorTextFour"] { animation-name: monitor-text-four; }
+  [data-animation="rating"] { animation-name: rating-opacity, rating-transform; }
+  [data-animation="starOne"] { animation-name: star-one; }
+  [data-animation="starTwo"] { animation-name: star-two; }
+  [data-animation="starThree"] { animation-name: star-three; }
+  [data-animation="starFour"] { animation-name: star-four; }
+  [data-animation="starFive"] { animation-name: star-five; }
+  [data-animation="reasonOne"] { animation-name: reason-one-opacity, reason-one-transform; }
+  [data-animation="reasonTwo"] { animation-name: reason-two-opacity, reason-two-transform; }
+  [data-animation="reasonThree"] { animation-name: reason-three-opacity, reason-three-transform; }
+  [data-animation="reasonFour"] { animation-name: reason-four-opacity, reason-four-transform; }
+  [data-animation="reviewOne"] { animation-name: review-one-opacity, review-one-transform; }
+  [data-animation="reviewTwo"] { animation-name: review-two-opacity, review-two-transform; }
+  [data-animation="reviewThree"] { animation-name: review-three-opacity, review-three-transform; }
+  [data-animation="briefOne"] { animation-name: brief-one-opacity, brief-one-transform; }
+  [data-animation="briefTwo"] { animation-name: brief-two-opacity, brief-two-transform; }
+  [data-animation="briefThree"] { animation-name: brief-three-opacity, brief-three-transform; }
+  [data-animation="productFloat"] { animation-name: product-float; }
+  [data-animation="productFloatReverse"] { animation-name: product-float-reverse; }
+  [data-animation="closingArcs"] { animation-name: closing-arcs; }
+  [data-animation="whatsapp"] { animation-name: whatsapp; }
+}
+
+@keyframes hero-arcs {
+  0% { opacity: 0; }
+  2.5% { opacity: 0; animation-timing-function: ease-out; }
+  10% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes hero-ellipse-scale {
+  0% { scale: 0.6; }
+  1.67% { scale: 0.6; animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  8.33% { scale: 1; }
+  100% { scale: 1; }
+}
+
+@keyframes hero-ellipse-translate {
+  0% { translate: 0 0px; }
+  8.33% { translate: 0 0px; animation-timing-function: ease-in-out; }
+  29.17% { translate: 0 -10px; animation-timing-function: ease-in-out; }
+  50% { translate: 0 0px; animation-timing-function: ease-in-out; }
+  75% { translate: 0 -10px; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0px; }
+}
+
+@keyframes hero-ellipse-opacity {
+  0% { opacity: 0; }
+  1.67% { opacity: 0; animation-timing-function: ease-out; }
+  5.83% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes house-opacity {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  4.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes house-transform {
+  0% { transform: translateY(28px); animation-timing-function: ease-out; }
+  5.83% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes online {
+  0% { opacity: 1; animation-timing-function: ease-in-out; }
+  4.17% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  8.33% { opacity: 1; animation-timing-function: ease-in-out; }
+  12.5% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  16.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  20.83% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  25% { opacity: 1; animation-timing-function: ease-in-out; }
+  29.17% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  33.33% { opacity: 1; animation-timing-function: ease-in-out; }
+  37.5% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  41.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  45.83% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  50% { opacity: 1; animation-timing-function: ease-in-out; }
+  54.17% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  58.33% { opacity: 1; animation-timing-function: ease-in-out; }
+  62.5% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  66.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  70.83% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  75% { opacity: 1; animation-timing-function: ease-in-out; }
+  79.17% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  83.33% { opacity: 1; animation-timing-function: ease-in-out; }
+  87.5% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  91.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  95.83% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-outline {
+  0% { opacity: 0; }
+  4.17% { opacity: 0; animation-timing-function: ease-out; }
+  8.33% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-living {
+  0% { opacity: 0; }
+  5.42% { opacity: 0; animation-timing-function: ease-out; }
+  9.58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-garage {
+  0% { opacity: 0; }
+  6.67% { opacity: 0; animation-timing-function: ease-out; }
+  10.83% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-hall {
+  0% { opacity: 0; }
+  7.92% { opacity: 0; animation-timing-function: ease-out; }
+  12.08% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-entry {
+  0% { opacity: 0; }
+  15% { opacity: 0; animation-timing-function: ease-out; }
+  18.33% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-camera-cone {
+  0% { opacity: 0; }
+  18.33% { opacity: 0; animation-timing-function: ease-out; }
+  21.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  25.83% { opacity: 0.35; animation-timing-function: ease-in-out; }
+  30% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-garage-cone {
+  0% { opacity: 0; }
+  25.83% { opacity: 0; animation-timing-function: ease-out; }
+  30% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-camera {
+  0% { transform: scale(0.01); }
+  10.83% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  13.75% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  18.33% { transform: scale(1); animation-timing-function: ease-out; }
+  20.42% { transform: scale(1.7); animation-timing-function: ease-in-out; }
+  23.33% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-garage-sensor {
+  0% { transform: scale(0.01); }
+  14.17% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  17.08% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-door-sensor {
+  0% { transform: scale(0.01); }
+  12.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  15.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-control {
+  0% { transform: scale(0.01); }
+  13.33% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  16.25% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  27.5% { transform: scale(1); animation-timing-function: ease-out; }
+  29.58% { transform: scale(1.25); animation-timing-function: ease-in-out; }
+  32.5% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-control-light {
+  0% { transform: scale(0.01); }
+  13.33% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  16.25% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-keypad {
+  0% { transform: scale(0.01); }
+  11.67% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  14.58% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes plan-keypad-signal-opacity {
+  0% { opacity: 0; }
+  24.17% { opacity: 0; animation-timing-function: ease-out; }
+  26.67% { opacity: 1; animation-timing-function: ease-in-out; }
+  30% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  33.33% { opacity: 1; animation-timing-function: ease-in-out; }
+  36.67% { opacity: 0.25; animation-timing-function: ease-in-out; }
+  40% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes plan-keypad-signal-transform {
+  0% { transform: translateX(-39.54%); }
+  24.17% { transform: translateX(-39.54%); animation-timing-function: ease-out; }
+  26.67% { transform: translateX(0%); }
+  100% { transform: translateX(0%); }
+}
+
+@keyframes room-living {
+  0% { opacity: 0; }
+  8.33% { opacity: 0; animation-timing-function: ease-out; }
+  11.67% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes room-bedroom {
+  0% { opacity: 0; }
+  9.17% { opacity: 0; animation-timing-function: ease-out; }
+  12.5% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes room-kitchen {
+  0% { opacity: 0; }
+  10% { opacity: 0; animation-timing-function: ease-out; }
+  13.33% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes room-garage {
+  0% { opacity: 0; }
+  10.83% { opacity: 0; animation-timing-function: ease-out; }
+  14.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes room-entry {
+  0% { opacity: 0; }
+  11.67% { opacity: 0; animation-timing-function: ease-out; }
+  15% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes event-door-opacity {
+  0% { opacity: 0; }
+  15.83% { opacity: 0; animation-timing-function: ease-out; }
+  19.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes event-door-transform {
+  0% { transform: translateY(12px); }
+  15.83% { transform: translateY(12px); animation-timing-function: ease-out; }
+  19.58% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes event-living-opacity {
+  0% { opacity: 0; }
+  21.67% { opacity: 0; animation-timing-function: ease-out; }
+  25% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes event-living-transform {
+  0% { transform: translateY(12px); }
+  21.67% { transform: translateY(12px); animation-timing-function: ease-out; }
+  25.42% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes event-central-opacity {
+  0% { opacity: 0; }
+  30.83% { opacity: 0; animation-timing-function: ease-out; }
+  34.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes event-central-transform {
+  0% { transform: translateY(12px); }
+  30.83% { transform: translateY(12px); animation-timing-function: ease-out; }
+  34.58% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes event-status {
+  0% { transform: scale(1); }
+  34.17% { transform: scale(1); animation-timing-function: ease-out; }
+  35.83% { transform: scale(1.12); animation-timing-function: ease-in-out; }
+  38.33% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ticker {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes monitor-alert-opacity {
+  0% { opacity: 0; }
+  13.33% { opacity: 0; animation-timing-function: ease-out; }
+  17.5% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes monitor-alert-transform {
+  0% { transform: translateX(24px); }
+  13.33% { transform: translateX(24px); animation-timing-function: ease-out; }
+  18.33% { transform: translateX(0px); }
+  100% { transform: translateX(0px); }
+}
+
+@keyframes monitor-step-one {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  8.33% { transform: scale(1); animation-timing-function: ease-out; }
+  10.42% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  14.17% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  58.33% { transform: scale(1); animation-timing-function: ease-out; }
+  60.42% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  64.17% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes monitor-text-one {
+  0% { opacity: 0.35; }
+  5% { opacity: 0.35; animation-timing-function: ease-out; }
+  9.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes monitor-step-two {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  15% { transform: scale(1); animation-timing-function: ease-out; }
+  17.08% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  20.83% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  65% { transform: scale(1); animation-timing-function: ease-out; }
+  67.08% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  70.83% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes monitor-text-two {
+  0% { opacity: 0.35; }
+  11.67% { opacity: 0.35; animation-timing-function: ease-out; }
+  15.83% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes monitor-step-three {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  21.67% { transform: scale(1); animation-timing-function: ease-out; }
+  23.75% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  27.5% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  71.67% { transform: scale(1); animation-timing-function: ease-out; }
+  73.75% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  77.5% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes monitor-text-three {
+  0% { opacity: 0.35; }
+  18.33% { opacity: 0.35; animation-timing-function: ease-out; }
+  22.5% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes monitor-step-four {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  28.33% { transform: scale(1); animation-timing-function: ease-out; }
+  30.42% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  34.17% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  78.33% { transform: scale(1); animation-timing-function: ease-out; }
+  80.42% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  84.17% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes monitor-text-four {
+  0% { opacity: 0.35; }
+  25% { opacity: 0.35; animation-timing-function: ease-out; }
+  29.17% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes rating-opacity {
+  0% { opacity: 0; }
+  2.5% { opacity: 0; animation-timing-function: ease-out; }
+  6.67% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes rating-transform {
+  0% { transform: scale(0.9); }
+  2.5% { transform: scale(0.9); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  7.5% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes star-one {
+  0% { transform: scale(0.01); }
+  7.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  10.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes star-two {
+  0% { transform: scale(0.01); }
+  8.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  11.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes star-three {
+  0% { transform: scale(0.01); }
+  9.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  12.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes star-four {
+  0% { transform: scale(0.01); }
+  10.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  13.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes star-five {
+  0% { transform: scale(0.01); }
+  11.5% { transform: scale(0.01); animation-timing-function: cubic-bezier(0.45, 1.45, 0.8, 1); }
+  14.42% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes reason-one-opacity {
+  0% { opacity: 0; }
+  8.33% { opacity: 0; animation-timing-function: ease-out; }
+  12.08% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes reason-one-transform {
+  0% { transform: translateY(16px); }
+  8.33% { transform: translateY(16px); animation-timing-function: ease-out; }
+  12.5% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes reason-two-opacity {
+  0% { opacity: 0; }
+  9.58% { opacity: 0; animation-timing-function: ease-out; }
+  13.33% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes reason-two-transform {
+  0% { transform: translateY(16px); }
+  9.58% { transform: translateY(16px); animation-timing-function: ease-out; }
+  13.75% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes reason-three-opacity {
+  0% { opacity: 0; }
+  10.83% { opacity: 0; animation-timing-function: ease-out; }
+  14.58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes reason-three-transform {
+  0% { transform: translateY(16px); }
+  10.83% { transform: translateY(16px); animation-timing-function: ease-out; }
+  15% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes reason-four-opacity {
+  0% { opacity: 0; }
+  12.08% { opacity: 0; animation-timing-function: ease-out; }
+  15.83% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes reason-four-transform {
+  0% { transform: translateY(16px); }
+  12.08% { transform: translateY(16px); animation-timing-function: ease-out; }
+  16.25% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes review-one-opacity {
+  0% { opacity: 0; }
+  11.67% { opacity: 0; animation-timing-function: ease-out; }
+  15.42% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes review-one-transform {
+  0% { transform: translateY(16px); }
+  11.67% { transform: translateY(16px); animation-timing-function: ease-out; }
+  15.83% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes review-two-opacity {
+  0% { opacity: 0; }
+  12.92% { opacity: 0; animation-timing-function: ease-out; }
+  16.67% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes review-two-transform {
+  0% { transform: translateY(16px); }
+  12.92% { transform: translateY(16px); animation-timing-function: ease-out; }
+  17.08% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes review-three-opacity {
+  0% { opacity: 0; }
+  14.17% { opacity: 0; animation-timing-function: ease-out; }
+  17.92% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes review-three-transform {
+  0% { transform: translateY(16px); }
+  14.17% { transform: translateY(16px); animation-timing-function: ease-out; }
+  18.33% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes brief-one-opacity {
+  0% { opacity: 0; }
+  15.83% { opacity: 0; animation-timing-function: ease-out; }
+  19.58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes brief-one-transform {
+  0% { transform: translateY(16px); }
+  15.83% { transform: translateY(16px); animation-timing-function: ease-out; }
+  20% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes brief-two-opacity {
+  0% { opacity: 0; }
+  16.83% { opacity: 0; animation-timing-function: ease-out; }
+  20.58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes brief-two-transform {
+  0% { transform: translateY(16px); }
+  16.83% { transform: translateY(16px); animation-timing-function: ease-out; }
+  21% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes brief-three-opacity {
+  0% { opacity: 0; }
+  17.83% { opacity: 0; animation-timing-function: ease-out; }
+  21.58% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes brief-three-transform {
+  0% { transform: translateY(16px); }
+  17.83% { transform: translateY(16px); animation-timing-function: ease-out; }
+  22% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes product-float {
+  0% { transform: translateY(0px); animation-timing-function: ease-in-out; }
+  25% { transform: translateY(-5px); animation-timing-function: ease-in-out; }
+  50% { transform: translateY(0px); animation-timing-function: ease-in-out; }
+  75% { transform: translateY(-5px); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes product-float-reverse {
+  0% { transform: translateY(-5px); animation-timing-function: ease-in-out; }
+  25% { transform: translateY(0px); animation-timing-function: ease-in-out; }
+  50% { transform: translateY(-5px); animation-timing-function: ease-in-out; }
+  75% { transform: translateY(0px); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes closing-arcs {
+  0% { opacity: 0.28; animation-timing-function: ease-in-out; }
+  25% { opacity: 0.55; animation-timing-function: ease-in-out; }
+  50% { opacity: 0.28; animation-timing-function: ease-in-out; }
+  75% { opacity: 0.55; animation-timing-function: ease-in-out; }
+  100% { opacity: 0.28; }
+}
+
+@keyframes whatsapp {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  16.67% { transform: scale(1); animation-timing-function: ease-out; }
+  18.33% { transform: scale(1.14); animation-timing-function: ease-in-out; }
+  21.67% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  41.67% { transform: scale(1); animation-timing-function: ease-out; }
+  43.33% { transform: scale(1.14); animation-timing-function: ease-in-out; }
+  46.67% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  66.67% { transform: scale(1); animation-timing-function: ease-out; }
+  68.33% { transform: scale(1.14); animation-timing-function: ease-in-out; }
+  71.67% { transform: scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  91.67% { transform: scale(1); animation-timing-function: ease-out; }
+  93.33% { transform: scale(1.14); animation-timing-function: ease-in-out; }
+  96.67% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
