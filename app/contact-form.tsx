@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { emailDraft } from "./content";
+import { contact, emailDraft } from "./content";
 import { Icon } from "./ui";
 
 const purposes = ["Quiero un sistema nuevo", "Ya soy cliente: servicio técnico", "Otra consulta"];
@@ -16,7 +16,17 @@ function validPhone(input: HTMLInputElement) {
   return input.reportValidity();
 }
 
-export function CallbackForm() {
+export function CallbackForm({
+  id = "callback-phone",
+  label = "¿Preferís que te llamemos? Dejanos tu número.",
+  placeholder = "Ej.: 341 555 0000",
+  action = "Te llamamos",
+}: {
+  id?: string;
+  label?: string;
+  placeholder?: string;
+  action?: string;
+}) {
   const [draftOpened, setDraftOpened] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -29,19 +39,19 @@ export function CallbackForm() {
 
   return (
     <form className="callback-form" onSubmit={submit}>
-      <label htmlFor="callback-phone">¿Preferís que te llamemos? Dejanos tu número.</label>
+      <label htmlFor={id}>{label}</label>
       <div className="callback-input">
         <input
-          id="callback-phone"
+          id={id}
           name="callback-phone"
           type="tel"
           autoComplete="tel"
-          placeholder="Ej.: 341 555 0000"
+          placeholder={placeholder}
           maxLength={24}
           required
           onInput={(event) => event.currentTarget.setCustomValidity("")}
         />
-        <button className="button button--dark button--compact" type="submit">Te llamamos</button>
+        <button className="button button--dark button--compact" type="submit">{action}</button>
       </div>
       <p className="form-note" role="status">
         {draftOpened ? "Enviá el borrador desde tu aplicación de correo." : "Respondemos en horario comercial. Sin compromiso."}
@@ -50,18 +60,49 @@ export function CallbackForm() {
   );
 }
 
-export function SupportLink({ onNavigate }: { onNavigate?: () => void }) {
+export function LeadForm() {
+  const [draftOpened, setDraftOpened] = useState(false);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const phone = form.elements.namedItem("phone") as HTMLInputElement;
+    const field = form.elements.namedItem("name") as HTMLInputElement;
+    const name = field.value.trim();
+    if (!name) {
+      field.setCustomValidity("Ingresá tu nombre.");
+      field.reportValidity();
+      return;
+    }
+    if (!validPhone(phone)) return;
+    window.location.href = emailDraft("Pedido de llamada: alarma para casa", `Nombre: ${name}\nTeléfono: ${phone.value.trim()}`);
+    setDraftOpened(true);
+  }
+
   return (
-    <a
-      href="#contacto"
-      onClick={() => {
-        window.dispatchEvent(new Event("jalp:customer-support"));
-        onNavigate?.();
-      }}
-    >
-      Soporte para clientes
-    </a>
+    <form className="lead-form contact-fields" id="formulario" onSubmit={submit} aria-labelledby="lead-title">
+      <h2 id="lead-title">Pedí que te llamemos</h2>
+      <p>Dejanos tu número y un asesor te contacta en horario comercial. Sin compromiso.</p>
+      <label>
+        <span>Nombre</span>
+        <input name="name" autoComplete="name" placeholder="Tu nombre" maxLength={120} required onInput={(event) => event.currentTarget.setCustomValidity("")} />
+      </label>
+      <label>
+        <span>Teléfono</span>
+        <input name="phone" type="tel" autoComplete="tel" placeholder="Ej.: 341 555 0000" maxLength={24} aria-describedby="lead-phone-help" required onInput={(event) => event.currentTarget.setCustomValidity("")} />
+        <span className="form-note" id="lead-phone-help">Con característica, sin 0 ni 15.</span>
+      </label>
+      <button className="button button--amber" type="submit">Quiero que me llamen <Icon name="arrow-dark" /></button>
+      <p className="form-note" role="status">
+        {draftOpened ? "Enviá el borrador desde tu aplicación de correo." : "Se abre tu aplicación de correo para enviar el pedido."}
+      </p>
+      <p className="lead-phone">¿Preferís llamar vos? <a href={contact.phoneUrl}>{contact.phone}</a></p>
+    </form>
   );
+}
+
+export function SupportLink({ onNavigate }: { onNavigate?: () => void }) {
+  return <a href="/contacto?tema=soporte#formulario" onClick={onNavigate}>Soporte para clientes</a>;
 }
 
 function Choices({
@@ -107,14 +148,12 @@ function Choices({
   );
 }
 
-export function ContactForm() {
+export function ContactForm({ page = false }: { page?: boolean }) {
   const [purpose, setPurpose] = useState(purposes[0]);
   const [draftOpened, setDraftOpened] = useState(false);
 
   useEffect(() => {
-    const selectSupport = () => setPurpose(purposes[1]);
-    window.addEventListener("jalp:customer-support", selectSupport);
-    return () => window.removeEventListener("jalp:customer-support", selectSupport);
+    if (new URLSearchParams(window.location.search).get("tema") === "soporte") setPurpose(purposes[1]);
   }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -145,18 +184,24 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" onSubmit={submit}>
+    <form className={page ? "contact-form contact-form--page" : "contact-form"} id={page ? "formulario" : undefined} onSubmit={submit}>
+      {page && (
+        <div className="contact-form-heading">
+          <h2>Envianos tu consulta</h2>
+          <p>Los campos con * son obligatorios.</p>
+        </div>
+      )}
       <Choices legend="¿En qué te ayudamos?" name="purpose" items={purposes} selected={purpose} onSelect={setPurpose} />
       <Choices legend="¿Qué querés proteger?" name="property" items={properties} defaults={["Casa"]} />
-      <Choices legend="¿Qué te interesa?" name="interest" items={interests} defaults={["Alarma", "Cámaras"]} multiple />
+      <Choices legend="¿Qué te interesa?" name="interest" items={interests} defaults={page ? [] : ["Alarma", "Cámaras"]} multiple />
       <div className="contact-fields">
         <label>
           <span>Nombre y apellido <b aria-hidden="true">*</b></span>
-          <input name="name" autoComplete="name" placeholder="Laura Giménez" maxLength={120} required onInput={(event) => event.currentTarget.setCustomValidity("")} />
+          <input name="name" autoComplete="name" placeholder="Ej.: Laura Giménez" maxLength={120} required onInput={(event) => event.currentTarget.setCustomValidity("")} />
         </label>
         <label>
           <span>Teléfono <b aria-hidden="true">*</b></span>
-          <input name="phone" type="tel" autoComplete="tel" placeholder="341 555 0000" maxLength={24} aria-describedby="contact-phone-help" required onInput={(event) => event.currentTarget.setCustomValidity("")} />
+          <input name="phone" type="tel" autoComplete="tel" placeholder="Ej.: 341 555 0000" maxLength={24} aria-describedby="contact-phone-help" required onInput={(event) => event.currentTarget.setCustomValidity("")} />
           <span className="form-note" id="contact-phone-help">Con característica, sin 0 ni 15.</span>
         </label>
       </div>

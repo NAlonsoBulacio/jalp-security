@@ -1,6 +1,8 @@
 # JALP Security
 
-Sitio web de JALP Security (Rosario). Next.js 16 y React 19, una sola página que se genera de forma estática.
+Sitio web de JALP Security (Rosario). Next.js 16 y React 19, todas las páginas se generan de forma estática.
+
+Páginas: `/`, `/servicios`, `/servicios/alarmas`, `/equipos`, `/equipos/[id]`, `/contacto`, `/nosotros`, `/preguntas-frecuentes` y la landing para anuncios `/alarmas-para-casa`.
 
 ## Desarrollo local
 
@@ -36,5 +38,5 @@ npm start
 
 ## Contenido
 
-- Datos de contacto, menú y productos: `app/content.ts`.
+- Datos de contacto, menú, productos, servicios y preguntas frecuentes: `app/content.ts`.
 - Los formularios y el carrito no envían nada a un servidor: abren un borrador en la aplicación de correo de quien visita la web.

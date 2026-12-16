@@ -60,27 +60,35 @@ export function Reputation() {
             </ol>
           </div>
         </div>
-        <div className="review-grid">
-          {reviews.map(([author, tag, quote, animation]) => (
-            <Animated animation={animation} className="review-card" key={author}>
-              <figure>
-                <blockquote>“{quote}”</blockquote>
-                <figcaption>
-                  <div><strong>{author}</strong><span>Reseña de Google</span></div>
-                  <span className="review-tag">{tag}</span>
-                </figcaption>
-              </figure>
-            </Animated>
-          ))}
-        </div>
-        <div className="review-grid review-grid--short">
-          {shortReviews.map(([author, quote, animation]) => (
-            <Animated animation={animation} className="review-short" key={author}>
-              <figure><blockquote>“{quote}”</blockquote><figcaption>{author}</figcaption></figure>
-            </Animated>
-          ))}
-        </div>
+        <Reviews />
       </div>
     </section>
+  );
+}
+
+export function Reviews() {
+  return (
+    <>
+      <div className="review-grid">
+        {reviews.map(([author, tag, quote, animation]) => (
+          <Animated animation={animation} className="review-card" key={author}>
+            <figure>
+              <blockquote>“{quote}”</blockquote>
+              <figcaption>
+                <div><strong>{author}</strong><span>Reseña de Google</span></div>
+                <span className="review-tag">{tag}</span>
+              </figcaption>
+            </figure>
+          </Animated>
+        ))}
+      </div>
+      <div className="review-grid review-grid--short">
+        {shortReviews.map(([author, quote, animation]) => (
+          <Animated animation={animation} className="review-short" key={author}>
+            <figure><blockquote>“{quote}”</blockquote><figcaption>{author}</figcaption></figure>
+          </Animated>
+        ))}
+      </div>
+    </>
   );
 }

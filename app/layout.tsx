@@ -6,7 +6,7 @@ import "./globals.css";
 import "./animations.css";
 
 export const metadata: Metadata = {
-  title: "JALP Security | Alarmas y monitoreo en Rosario",
+  title: { default: "JALP Security | Alarmas y monitoreo en Rosario", template: "%s | JALP Security" },
   description:
     "Sistemas electrónicos de seguridad para casas, comercios, edificios y empresas. Instalación, mantenimiento y monitoreo las 24 horas en Rosario y la región.",
   icons: { icon: "/figma/jalp-logo.png" },

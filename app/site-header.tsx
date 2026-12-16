@@ -1,14 +1,15 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { contact, navigation } from "./content";
+import { contact, contactHref, navigationFor } from "./content";
 import { SupportLink } from "./contact-form";
 import { CartButton } from "./shop";
 import { ActionLink, asset, Icon } from "./ui";
 
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <a href="#inicio" className="site-logo" onClick={onNavigate}>
+    <a href="/" className="site-logo" onClick={onNavigate}>
       <img src={asset("jalp-logo.png")} width={118} height={60} alt="JALP Security, inicio" />
     </a>
   );
@@ -17,11 +18,15 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
 const menuOrder = [0, 1, 2, 3, 5, 4];
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  const navigation = navigationFor(pathname);
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" as const : undefined);
+  const cta = contactHref(pathname);
   const menu = useRef<HTMLDialogElement>(null);
   const closeMenu = () => menu.current?.close();
 
   return (
-    <header id="inicio">
+    <header>
       <a className="skip-link" href="#contenido">Ir al contenido</a>
       <div className="utility-bar">
         <div className="container utility-inner">
@@ -41,12 +46,12 @@ export function SiteHeader() {
         <div className="container header-inner">
           <Brand />
           <nav className="desktop-nav" aria-label="Navegación principal">
-            {navigation.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}
+            {navigation.map(({ label, href }) => <a key={label} href={href} aria-current={current(href)}>{label}</a>)}
           </nav>
           <div className="header-actions">
             <a className="header-phone" href={contact.phoneUrl}>{contact.phone}</a>
             <CartButton />
-            <ActionLink className="header-cta button--compact" href="#contacto" arrow={false}>Pedir asesoramiento</ActionLink>
+            <ActionLink className="header-cta button--compact" href={cta} arrow={false}>Pedir asesoramiento</ActionLink>
             <button
               className="circle-button circle-button--dark open-menu"
               type="button"
@@ -73,7 +78,7 @@ export function SiteHeader() {
           {menuOrder.map((index) => {
             const item = navigation[index];
             return (
-              <a href={item.href} key={item.href} onClick={closeMenu}>
+              <a href={item.href} key={item.label} onClick={closeMenu} aria-current={current(item.href)}>
                 {item.label === "FAQ" ? "Preguntas frecuentes" : item.label}
                 <Icon name="menu-arrow" />
               </a>
@@ -81,7 +86,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="mobile-menu-contact">
-          <ActionLink href="#contacto" onClick={closeMenu}>Pedir asesoramiento</ActionLink>
+          <ActionLink href={cta} onClick={closeMenu}>Pedir asesoramiento</ActionLink>
           <ActionLink href={contact.phoneUrl} variant="outline">Llamar al {contact.phone}</ActionLink>
           <div>
             <SupportLink onNavigate={closeMenu} />

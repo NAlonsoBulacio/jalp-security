@@ -39,7 +39,7 @@ const events = [
   { time: "22:40", source: "Central JALP", status: "Señal recibida", animation: "eventCentral" },
 ] as const;
 
-function HousePreview() {
+export function HousePreview() {
   return (
     <Animated animation="house" className="house-card">
       <div className="house-header">
@@ -110,7 +110,7 @@ export function Hero() {
               Diseñamos, instalamos y mantenemos sistemas de alarma, cámaras y control de accesos. Nuestra central recibe cada señal, todos los días del año.
             </p>
             <div className="hero-actions">
-              <ActionLink href="#contacto">Pedir asesoramiento</ActionLink>
+              <ActionLink href="/contacto">Pedir asesoramiento</ActionLink>
               <ActionLink href="#monitoreo" variant="text">Ver cómo funciona</ActionLink>
             </div>
             <a href="#empresa" className="hero-rating">

@@ -1,16 +1,23 @@
-import { contact, navigation } from "./content";
+"use client";
+
+import { usePathname } from "next/navigation";
+import { contact, contactHref, navigationFor } from "./content";
 import { Animated } from "./design-motion";
 import { ActionLink, asset, Icon } from "./ui";
 
-const footerSystems = [
-  ["Alarmas", "#soluciones"],
-  ["Monitoreo 24 horas", "#monitoreo"],
-  ["Cámaras", "#equipos"],
-  ["Control de accesos", "#soluciones"],
-  ["Incendio y gas", "#soluciones"],
-];
-
 export function SiteFooter() {
+  const pathname = usePathname();
+  const navigation = navigationFor(pathname);
+  const links = navigation.slice(0, 4);
+  if (pathname !== "/") links.push({ label: "Preguntas frecuentes", href: "/preguntas-frecuentes" });
+  const footerSystems = [
+    ["Alarmas", "/servicios/alarmas"],
+    ["Monitoreo 24 horas", navigation[1].href],
+    ["Cámaras", "/equipos"],
+    ["Control de accesos", "/servicios"],
+    ["Incendio y gas", "/servicios"],
+  ];
+
   return (
     <>
       <footer className="site-footer">
@@ -18,12 +25,12 @@ export function SiteFooter() {
         <div className="container">
           <div className="footer-grid">
             <div className="footer-brand">
-              <a href="#inicio"><img src={asset("jalp-logo.png")} width={140} height={72} alt="JALP Security, inicio" /></a>
+              <a href="/"><img src={asset("jalp-logo.png")} width={140} height={72} alt="JALP Security, inicio" /></a>
               <p>Sistemas electrónicos de seguridad para casas, comercios, edificios y empresas de Rosario y la región.</p>
             </div>
             <nav aria-label="Navegación al pie">
               <h2>Navegación</h2>
-              <ul>{navigation.slice(0, 4).map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+              <ul>{links.map(({ label, href }) => <li key={label}><a href={href}>{label}</a></li>)}</ul>
             </nav>
             <nav aria-label="Sistemas">
               <h2>Sistemas</h2>
@@ -53,7 +60,7 @@ export function SiteFooter() {
       </footer>
       <div className="mobile-contact-bar">
         <ActionLink href={contact.phoneUrl} variant="outline">Llamar</ActionLink>
-        <ActionLink href="#contacto">Pedir asesoramiento</ActionLink>
+        <ActionLink href={contactHref(pathname)}>Pedir asesoramiento</ActionLink>
       </div>
       <div className="whatsapp-float">
         <Animated animation="whatsapp">

@@ -1,4 +1,4 @@
-import { contact } from "./content";
+import { contact, faqTopics, services } from "./content";
 import { ContactForm } from "./contact-form";
 import { Animated } from "./design-motion";
 import { ActionLink, Icon, SectionLabel } from "./ui";
@@ -33,17 +33,6 @@ const cases = [
     systems: ["Monitoreo 24 horas", "Cámaras y grabación digital", "Control de rondas", "Detección de incendio y gas"],
     action: "Asesoramiento para mi empresa",
   },
-];
-
-const systemLabels = [
-  ["siren", "Alarmas contra robo y asalto"],
-  ["headset", "Monitoreo 24 horas"],
-  ["camera", "Cámaras y grabación digital"],
-  ["key", "Control de accesos"],
-  ["fire", "Detección de incendio y gas"],
-  ["intercom", "Porteros y video porteros"],
-  ["route", "Control de rondas"],
-  ["tool", "Servicio técnico"],
 ];
 
 function DisclosureIcon() {
@@ -113,7 +102,7 @@ export function Solutions() {
             <p>Todo con el mismo proveedor y el mismo servicio técnico.</p>
           </div>
           <ul>
-            {systemLabels.map(([icon, label]) => (
+            {services.map(([icon, label]) => (
               <li key={icon}><Icon name={icon} />{label}</li>
             ))}
           </ul>
@@ -150,16 +139,16 @@ const steps = [
   },
 ] as const;
 
-export function Monitoring() {
+export function Monitoring({ detail = false, href = "#contacto" }: { detail?: boolean; href?: string }) {
   return (
-    <section className="section" id="monitoreo" aria-labelledby="monitor-title">
+    <section className={detail ? "section section--bone" : "section"} id="monitoreo" aria-labelledby="monitor-title">
       <div className="container">
         <div className="wide-section-header monitor-heading">
           <div className="section-intro">
-            <SectionLabel>Monitoreo</SectionLabel>
+            <SectionLabel>{detail ? "Monitoreo 24/365" : "Monitoreo"}</SectionLabel>
             <h2 id="monitor-title">Qué pasa cuando tu alarma <em>se dispara.</em></h2>
           </div>
-          <p className="body-copy">Una alarma sin monitoreo solo hace ruido. Con monitoreo, alguien la recibe y actúa.</p>
+          {!detail && <p className="body-copy">Una alarma sin monitoreo solo hace ruido. Con monitoreo, alguien la recibe y actúa.</p>}
         </div>
         <div className="monitor-panel">
           <div className="monitor-central">
@@ -190,7 +179,7 @@ export function Monitoring() {
           </ol>
           <div className="monitor-foot">
             <p>Tu alarma comunica con la central por línea telefónica, radio, GPRS e internet.</p>
-            <ActionLink href="#contacto" variant="outline-light">Sumar monitoreo a mi alarma</ActionLink>
+            <ActionLink href={href} variant="outline-light">Sumar monitoreo a mi alarma</ActionLink>
           </div>
         </div>
       </div>
@@ -198,26 +187,10 @@ export function Monitoring() {
   );
 }
 
-const questions = [
-  [
-    "¿Necesito una línea telefónica fija?",
-    "No. Tu alarma también puede comunicar por radio, GPRS o internet. En el relevamiento definimos qué vía conviene para tu propiedad.",
-  ],
-  [
-    "Ya tengo una alarma instalada. ¿Le puedo sumar monitoreo?",
-    "Podemos revisar tu sistema actual para confirmar si es compatible y qué vía de comunicación conviene.",
-  ],
-  [
-    "¿Trabajan fuera de Rosario?",
-    "Atendemos en Rosario y la región. Escribinos con tu localidad para confirmar la cobertura.",
-  ],
-  [
-    "¿Cómo sigue después de pedir asesoramiento?",
-    "Un asesor te responde en horario comercial. Si hace falta, coordina una visita para relevar tu propiedad, explicarte las opciones y enviarte una propuesta.",
-  ],
-];
+const [monitoring, advice] = faqTopics;
+const questions = [monitoring.questions[0], monitoring.questions[1], advice.questions[1], advice.questions[0]];
 
-export function Faq() {
+export function Faq({ href = "/contacto" }: { href?: string }) {
   return (
     <section className="section" id="preguntas-frecuentes" aria-labelledby="faq-title">
       <div className="container split-grid">
@@ -225,7 +198,7 @@ export function Faq() {
           <SectionLabel>Preguntas frecuentes</SectionLabel>
           <h2 id="faq-title">Lo que más <em>nos preguntan.</em></h2>
           <p className="body-copy">Si tu duda no está acá, escribinos y te respondemos.</p>
-          <ActionLink href="#contacto" variant="outline">Hacer una consulta</ActionLink>
+          <ActionLink href={href} variant="outline">Hacer una consulta</ActionLink>
         </div>
         <div className="faq-list">
           {questions.map(([question, answer], index) => (
@@ -250,7 +223,7 @@ export function VisitBanner() {
           <p>Un asesor visita tu propiedad, te explica las opciones y te envía una propuesta.</p>
         </div>
         <div className="visit-actions">
-          <ActionLink href="#contacto" variant="dark">Pedir asesoramiento</ActionLink>
+          <ActionLink href="/contacto" variant="dark">Pedir asesoramiento</ActionLink>
           <a href={contact.phoneUrl}>o llamá al {contact.phone}</a>
         </div>
       </div>

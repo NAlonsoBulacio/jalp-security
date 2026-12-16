@@ -1,4 +1,5 @@
 @import "./home.css";
+@import "./pages.css";
 
 :root {
   --paper: #fff;
@@ -76,6 +77,9 @@ section[id], #catalogo { scroll-margin-top: 16px; }
 .utility-details a:last-child { color: var(--amber); font-weight: 600; }
 .utility-details a:hover, .desktop-nav a:hover, .header-phone:hover, .footer-grid a:hover, .footer-legal a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .mobile-operational { display: none; }
+/* -40px: the utility bar scrolls away, the main bar stays pinned. */
+header:has(> .header-main) { position: sticky; top: -40px; z-index: 4; }
+html:has(.header-main) { scroll-padding-top: 84px; }
 .header-main { background: var(--paper); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; min-height: 83px; align-items: center; justify-content: space-between; gap: 18px; }
 .site-logo { flex: none; width: 118px; height: 60px; display: block; }

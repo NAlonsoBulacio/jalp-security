@@ -111,7 +111,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         ) : (
           <>
             <p className="body-copy">Todavía no agregaste equipos.</p>
-            <ActionLink href="#equipos" variant="outline" onClick={() => dialog.current?.close()}>Ver equipos</ActionLink>
+            <ActionLink href="/equipos" variant="outline">Ver equipos</ActionLink>
           </>
         )}
       </dialog>
@@ -143,16 +143,94 @@ export function CartButton({ onOpen }: { onOpen?: () => void }) {
   );
 }
 
+export function StockBadge({ product }: { product: Product }) {
+  return (
+    <span className="product-stock">
+      <Icon name={product.price === null ? "order-dot" : "stock-dot"} />
+      {product.price === null ? "A pedido" : "En stock"}
+    </span>
+  );
+}
+
+export function AddToCart({ product }: { product: Product }) {
+  const { add } = useShop();
+  return (
+    <button className="button button--amber" type="button" onClick={() => add(product)}>
+      Agregar al carrito <Icon name="arrow-dark" />
+    </button>
+  );
+}
+
+function ProductCard({ product, float, detail }: { product: Product; float: boolean; detail: boolean }) {
+  const { add } = useShop();
+  const href = `/equipos/${product.id}`;
+  return (
+    <article className="product-card">
+      <div className="product-visual">
+        <Animated animation={float ? "productFloat" : "productFloatReverse"} className="product-drawing">
+          <ResponsiveArtwork name={product.artwork} mobile={`${product.artwork}-mobile`} />
+        </Animated>
+        <StockBadge product={product} />
+      </div>
+      <div className="product-info">
+        <p>{product.category}</p>
+        <h3><a className="product-name" href={href}>{product.name}</a></h3>
+      </div>
+      <div className="product-purchase">
+        <strong>{product.price === null ? "A cotizar" : formatPrice(product.price)}</strong>
+        {product.price === null ? (
+          <ActionLink href="/contacto" variant="outline" arrow={false} className="button--compact">Consultar</ActionLink>
+        ) : (
+          <button
+            className="button button--dark button--compact"
+            type="button"
+            onClick={() => add(product)}
+            aria-label={`Agregar ${product.name} al carrito`}
+          >
+            <Icon name="plus" /> Agregar
+          </button>
+        )}
+      </div>
+      {detail && (
+        <a className="card-link product-detail-link" href={href} aria-label={`Ver detalle de ${product.name}`}>
+          Ver detalle <Icon name="arrow-small" />
+        </a>
+      )}
+    </article>
+  );
+}
+
+export function ProductGrid({ items, detail = true }: { items: Product[]; detail?: boolean }) {
+  return (
+    <div className="product-shelf">
+      {items.map((product, index) => <ProductCard key={product.id} product={product} float={index % 2 === 0} detail={detail} />)}
+    </div>
+  );
+}
+
+const categories = ["Todos", ...new Set(products.map((product) => product.category))];
+
+export function Catalog() {
+  const [category, setCategory] = useState(categories[0]);
+  const items = category === categories[0] ? products : products.filter((product) => product.category === category);
+  return (
+    <>
+      <div className="catalog-toolbar">
+        <div className="chip-list" role="group" aria-label="Filtrar por categoría">
+          {categories.map((item) => (
+            <button key={item} type="button" className="chip" aria-pressed={item === category} onClick={() => setCategory(item)}>
+              {item}
+            </button>
+          ))}
+        </div>
+        <p role="status">{items.length} {items.length === 1 ? "equipo" : "equipos"}</p>
+      </div>
+      <ProductGrid items={items} />
+    </>
+  );
+}
+
 export function ProductShelf() {
-  const { add, showCart } = useShop();
-  const [selected, setSelected] = useState<Product | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  function viewProduct(product: Product) {
-    setSelected(product);
-    dialog.current?.showModal();
-  }
-
   return (
     <section className="section section--bone equipment" id="equipos" aria-labelledby="equipment-title">
       <div className="container">
@@ -161,70 +239,10 @@ export function ProductShelf() {
             <SectionLabel>Equipos</SectionLabel>
             <h2 id="equipment-title">Equipos seleccionados, con <em>instalación opcional.</em></h2>
           </div>
-          <ActionLink href="#catalogo" variant="outline">Ver la tienda</ActionLink>
+          <ActionLink href="/equipos" variant="outline">Ver la tienda</ActionLink>
         </div>
-        <div className="product-shelf" id="catalogo">
-          {products.map((product, index) => (
-            <article className="product-card" key={product.id}>
-              <div className="product-visual">
-                <Animated animation={index % 2 === 0 ? "productFloat" : "productFloatReverse"} className="product-drawing">
-                  <ResponsiveArtwork name={product.artwork} mobile={`${product.artwork}-mobile`} />
-                </Animated>
-                <span className="product-stock">
-                  <Icon name={product.price === null ? "order-dot" : "stock-dot"} />
-                  {product.price === null ? "A pedido" : "En stock"}
-                </span>
-              </div>
-              <div className="product-info">
-                <p>{product.category}</p>
-                <h3><button type="button" className="product-name" onClick={() => viewProduct(product)} aria-haspopup="dialog">{product.name}</button></h3>
-              </div>
-              <div className="product-purchase">
-                <strong>{product.price === null ? "A cotizar" : formatPrice(product.price)}</strong>
-                {product.price === null ? (
-                  <ActionLink href="#contacto" variant="outline" arrow={false} className="button--compact">Consultar</ActionLink>
-                ) : (
-                  <button
-                    className="button button--dark button--compact"
-                    type="button"
-                    onClick={() => add(product)}
-                    aria-label={`Agregar ${product.name} al carrito`}
-                  >
-                    <Icon name="plus" /> Agregar
-                  </button>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+        <ProductGrid items={products} detail={false} />
       </div>
-      <dialog ref={dialog} className="shop-dialog" aria-labelledby="product-title">
-        <div className="dialog-heading">
-          <h2 id="product-title">{selected?.name ?? "Equipo"}</h2>
-          <CloseDialog onClose={() => dialog.current?.close()} />
-        </div>
-        {selected && (
-          <>
-            <div className="product-visual dialog-product-visual">
-              <ResponsiveArtwork name={selected.artwork} mobile={`${selected.artwork}-mobile`} />
-            </div>
-            <p className="body-copy">{selected.description}</p>
-            <p className="dialog-price"><strong>{selected.price === null ? "A cotizar" : formatPrice(selected.price)}</strong></p>
-            <div className="dialog-actions">
-              {selected.price !== null && (
-                <button
-                  className="button button--dark"
-                  type="button"
-                  onClick={() => { add(selected); dialog.current?.close(); showCart(); }}
-                >
-                  <Icon name="plus" /> Agregar al carrito
-                </button>
-              )}
-              <ActionLink href="#contacto" variant="outline" onClick={() => dialog.current?.close()}>Consultar</ActionLink>
-            </div>
-          </>
-        )}
-      </dialog>
     </section>
   );
 }
