@@ -121,6 +121,9 @@
 .about-score > span { display: grid; gap: 6px; }
 .about-stars { display: flex; gap: 8px; }
 
+.jobs-action { margin-top: 24px; }
+.page-section .lead a { text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
 /* FAQ */
 .faq-page { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 44px; align-items: start; }
 .faq-index { padding: 23px; border-radius: 24px; background: var(--bone); }

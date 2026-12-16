@@ -10,6 +10,7 @@ export function SiteFooter() {
   const navigation = navigationFor(pathname);
   const links = navigation.slice(0, 4);
   if (pathname !== "/") links.push({ label: "Preguntas frecuentes", href: "/preguntas-frecuentes" });
+  links.push({ label: "Trabajá con nosotros", href: "/nosotros#trabaja-con-nosotros" });
   const footerSystems = [
     ["Alarmas", "/servicios/alarmas"],
     ["Monitoreo 24 horas", navigation[1].href],

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { contact } from "../../content";
+import { contact, emailDraft } from "../../content";
 import { Breadcrumb, CtaBanner, NumberedCards } from "../../page-parts";
 import { Reviews } from "../../reputation";
 import { ActionLink, asset, Icon, SectionLabel } from "../../ui";
@@ -38,6 +38,20 @@ export default function AboutPage() {
             ["Diseñamos e instalamos", "Te explicamos las opciones y armamos una propuesta según el lugar."],
             ["Monitoreamos y mantenemos", "La central opera las 24 horas, los 365 días. También brindamos servicio técnico."],
           ]} />
+        </div>
+      </section>
+      <section className="page-section page-section--bone" id="trabaja-con-nosotros" aria-labelledby="jobs-title">
+        <div className="container">
+          <SectionLabel>Trabajá con nosotros</SectionLabel>
+          <h2 id="jobs-title">¿Querés sumarte <em>al equipo?</em></h2>
+          <p className="lead">Mandanos tu currículum a <a href={`mailto:${contact.email}`}>{contact.email}</a>. Adjuntá el archivo al correo antes de enviarlo.</p>
+          <ActionLink
+            className="jobs-action"
+            variant="dark"
+            href={emailDraft("Currículum: trabajá con nosotros", "Hola, quisiera sumarme a JALP Security. Adjunto mi currículum.\n\nNombre:\nTeléfono:\nPuesto de interés:")}
+          >
+            Enviar mi CV
+          </ActionLink>
         </div>
       </section>
       <section className="reputation about-reviews" aria-labelledby="reviews-title">
