@@ -209,5 +209,5 @@
 
 @media (max-width: 600px) {
   .service-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .related .product-shelf, .page-intro--catalog .product-shelf { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .related .product-shelf, .page-intro--catalog .product-shelf { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-inline: 0; padding-inline: 0; overflow: visible; }
 }

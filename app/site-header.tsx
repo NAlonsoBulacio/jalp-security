@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { contact, contactHref, navigationFor } from "./content";
+import { useContact } from "./contact-context";
+import { contactHref, navigationFor } from "./content";
 import { SupportLink } from "./contact-form";
 import { CartButton } from "./shop";
 import { ActionLink, asset, Icon } from "./ui";
@@ -18,6 +19,7 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
 const menuOrder = [0, 1, 2, 3, 5, 4];
 
 export function SiteHeader() {
+  const contact = useContact();
   const pathname = usePathname();
   const navigation = navigationFor(pathname);
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" as const : undefined);
@@ -38,6 +40,7 @@ export function SiteHeader() {
           <div className="utility-details">
             <a className="utility-desktop" href={contact.maps}>{contact.address}</a>
             <span className="utility-desktop">{contact.hours}</span>
+            <a className="utility-desktop" href="/cuenta" aria-current={current("/cuenta")}>Mi cuenta</a>
             <SupportLink />
           </div>
         </div>
@@ -84,6 +87,7 @@ export function SiteHeader() {
               </a>
             );
           })}
+          <a href="/cuenta" onClick={closeMenu} aria-current={current("/cuenta")}>Mi cuenta<Icon name="menu-arrow" /></a>
         </nav>
         <div className="mobile-menu-contact">
           <ActionLink href={cta} onClick={closeMenu}>Pedir asesoramiento</ActionLink>

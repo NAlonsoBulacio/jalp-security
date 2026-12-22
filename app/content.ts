@@ -1,12 +1,79 @@
-export const contact = {
+/** Business data edited in the admin panel (business.ts); these apply until it is saved there. */
+export const businessDefaults = {
+  legalName: "JALP Security S.R.L.",
   phone: "(0341) 435-5257",
-  phoneUrl: "tel:+543414355257",
+  whatsappNumber: "5493414355257",
+  email: "jalp@jalpsecurity.com.ar",
   address: "Cafferata 346, Rosario",
   hours: "Lun a vie, 8:30 a 18:00",
-  email: "jalp@jalpsecurity.com.ar",
-  maps: "https://www.google.com/maps/search/?api=1&query=JALP+Security+Cafferata+346+Rosario",
-  whatsapp: "https://wa.me/5493414355257",
+  instagram: "",
+  facebook: "https://www.facebook.com/139012689456808/",
+  linkedin: "https://ar.linkedin.com/in/jalpsecurity",
+  // Empty here: business.ts takes them from TRANSFER_* until they are saved in the panel.
+  transferAlias: "",
+  transferCbu: "",
+  transferHolder: "",
+  transferCuit: "",
+  transferBank: "",
 };
+
+export type BusinessInfo = typeof businessDefaults;
+export type Contact = ReturnType<typeof contactLinks>;
+
+export const businessLabels: Record<keyof BusinessInfo, string> = {
+  legalName: "Razón social",
+  phone: "Teléfono",
+  whatsappNumber: "WhatsApp",
+  email: "Correo",
+  address: "Dirección",
+  hours: "Horario de atención",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  linkedin: "LinkedIn",
+  transferAlias: "Alias",
+  transferCbu: "CBU / CVU",
+  transferHolder: "Titular",
+  transferCuit: "CUIT",
+  transferBank: "Banco",
+};
+
+const required = new Set(["legalName", "phone", "whatsappNumber", "email", "address", "hours"]);
+const urls = new Set(["instagram", "facebook", "linkedin"]);
+
+/** Checks the business form from the admin panel; the values end up in links and emails. */
+export function parseBusiness(get: (field: string) => unknown): { business: BusinessInfo } | { error: string } {
+  const business = { ...businessDefaults };
+  for (const field of Object.keys(businessDefaults) as (keyof BusinessInfo)[]) {
+    const value = String(get(field) ?? "").replace(/\s+/g, " ").trim();
+    if (value.length > 200) return { error: `«${businessLabels[field]}» es demasiado largo.` };
+    if (!value && required.has(field)) return { error: `Completá «${businessLabels[field]}».` };
+    business[field] = value;
+  }
+  const phoneDigits = business.phone.replace(/\D/g, "").length;
+  if (phoneDigits < 8 || phoneDigits > 15) return { error: "El teléfono no parece válido." };
+  if (!/^\+?[\d\s-]{10,20}$/.test(business.whatsappNumber)) return { error: "El WhatsApp tiene que ser solo números, con 549 y la característica." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(business.email)) return { error: "El correo no parece válido." };
+  for (const field of urls) {
+    const value = business[field as keyof BusinessInfo];
+    if (value && !/^https:\/\/[^\s"'<>]+$/.test(value)) return { error: "Las redes tienen que ser direcciones completas, que empiecen con https://." };
+  }
+  return { business };
+}
+
+/** The business data plus the links built from it. */
+export function contactLinks(info: BusinessInfo) {
+  const digits = info.phone.replace(/\D/g, "");
+  return {
+    ...info,
+    // Argentine numbers are written with a leading 0 for the area code: (0341) → +54 341.
+    phoneUrl: `tel:+${digits.startsWith("54") ? digits : `54${digits.replace(/^0/, "")}`}`,
+    maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`JALP Security ${info.address}`)}`,
+    whatsapp: `https://wa.me/${info.whatsappNumber.replace(/\D/g, "")}`,
+  };
+}
+
+/** Ventanilla Única Federal claim form; Res. 274/2021 requires a link to it. */
+export const consumerClaimsUrl = "https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario";
 
 // The home design labels the first item "Soluciones" and scrolls to its own monitoring section.
 export function navigationFor(pathname: string) {
@@ -27,12 +94,20 @@ export function contactHref(pathname: string) {
 
 export type Product = {
   id: string;
+  /** Smartock product id when `id` is one of its variants. */
+  variantOf?: string;
   name: string;
   /** Last words of the name, shown in italics on the product page. */
   emphasis: string;
   category: string;
+  /** null when the product can't be bought online (no price or no stock). */
   price: number | null;
-  artwork: string;
+  /** Units available; undefined when the catalog doesn't report stock. */
+  stock?: number;
+  /** Local drawing in /public/figma (the built-in catalog). */
+  artwork?: string;
+  /** Photo URL from Smartock. */
+  image?: string;
   description: string;
   specs?: [string, string][];
 };
@@ -123,6 +198,16 @@ export function formatPrice(amount: number) {
   return "$ " + numberFormat.format(amount);
 }
 
-export function emailDraft(subject: string, body: string) {
-  return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+export function emailDraft(email: string, subject: string, body: string) {
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// Lowercase without accents, so "electronica" finds "ELECTRÓNICA".
+function plain(text: string) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** True when every word of the query appears in the text. */
+export function matchesSearch(text: string, query: string) {
+  return plain(query).split(/\s+/).filter(Boolean).every((word) => plain(text).includes(word));
 }

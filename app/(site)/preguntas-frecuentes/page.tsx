@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { contact, faqTopics } from "../../content";
+import { getContact } from "../../business";
+import { faqTopics } from "../../content";
 import { Breadcrumb, CtaBanner } from "../../page-parts";
 import { SectionLabel } from "../../ui";
 
@@ -7,7 +8,8 @@ export const metadata: Metadata = { title: "Preguntas frecuentes" };
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const contact = await getContact();
   return (
     <div className="interior">
       <section className="page-intro" aria-labelledby="page-title">

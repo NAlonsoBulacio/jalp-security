@@ -1,21 +1,26 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { emailDraft, formatPrice, products, type Product } from "./content";
+import { formatPrice, matchesSearch, type Product } from "./content";
 import { Animated } from "./design-motion";
 import { ActionLink, Icon, ResponsiveArtwork, SectionLabel } from "./ui";
 
-type Cart = Record<string, number>;
+export type CartLine = { id: string; name: string; price: number; quantity: number };
+type Cart = Record<string, CartLine>;
 type Shop = {
+  ready: boolean;
+  lines: CartLine[];
   count: number;
+  total: number;
   add: (product: Product) => void;
+  clear: () => void;
   showCart: () => void;
 };
 
 const ShopContext = createContext<Shop | null>(null);
 const cartKey = "jalp-cart";
 
-function useShop() {
+export function useShop() {
   const shop = useContext(ShopContext);
   if (!shop) throw new Error("ShopProvider is required");
   return shop;
@@ -25,11 +30,11 @@ function readCart(): Cart {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(cartKey) ?? "{}");
     if (!saved || typeof saved !== "object") return {};
-    const cart = Object.fromEntries(Object.entries(saved).filter(([id, quantity]) => (
-      products.some((product) => product.id === id && product.price !== null)
-      && Number.isSafeInteger(quantity) && quantity > 0
+    // Prices here are only for display: the checkout prices the cart again with the catalog.
+    return Object.fromEntries(Object.entries(saved).filter(([id, line]) => (
+      line && typeof line === "object" && line.id === id && typeof line.name === "string"
+      && typeof line.price === "number" && Number.isSafeInteger(line.quantity) && line.quantity > 0
     )));
-    return cart;
   } catch {
     return {};
   }
@@ -55,32 +60,28 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, [cart, ready]);
 
-  const lines = products.filter((product) => cart[product.id] > 0 && product.price !== null);
-  const count = lines.reduce((sum, product) => sum + cart[product.id], 0);
-  const total = lines.reduce((sum, product) => sum + (product.price ?? 0) * cart[product.id], 0);
+  const lines = Object.values(cart);
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
 
-  function changeQuantity(id: string, amount: number) {
+  function changeQuantity(line: Omit<CartLine, "quantity">, amount: number) {
     setCart((current) => {
       const next = { ...current };
-      const quantity = (next[id] ?? 0) + amount;
-      if (quantity > 0) next[id] = quantity;
-      else delete next[id];
+      const quantity = Math.min(99, (next[line.id]?.quantity ?? 0) + amount); // The checkout accepts up to 99.
+      if (quantity > 0) next[line.id] = { ...line, quantity };
+      else delete next[line.id];
       return next;
     });
   }
 
   function add(product: Product) {
     if (product.price === null) return;
-    changeQuantity(product.id, 1);
+    changeQuantity({ id: product.id, name: product.name, price: product.price }, 1);
     setAnnouncement(`${product.name} se agregó al carrito.`);
   }
 
-  const message = ["Hola, quisiera consultar por estos equipos:", ...lines.map((product) => (
-    `${cart[product.id]} × ${product.name}`
-  ))].join("\n");
-
   return (
-    <ShopContext.Provider value={{ count, add, showCart: () => dialog.current?.showModal() }}>
+    <ShopContext.Provider value={{ ready, lines, count, total, add, clear: () => setCart({}), showCart: () => dialog.current?.showModal() }}>
       {children}
       <span className="sr-only" role="status">{announcement}</span>
       <dialog ref={dialog} className="shop-dialog" aria-labelledby="cart-title">
@@ -91,22 +92,22 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         {lines.length > 0 ? (
           <>
             <ul className="cart-lines">
-              {lines.map((product) => (
-                <li key={product.id}>
+              {lines.map((line) => (
+                <li key={line.id}>
                   <div>
-                    <strong>{product.name}</strong>
-                    <span>{formatPrice(product.price ?? 0)}</span>
+                    <strong>{line.name}</strong>
+                    <span>{formatPrice(line.price)}</span>
                   </div>
                   <div className="cart-quantity">
-                    <button type="button" aria-label={`Quitar una unidad de ${product.name}`} onClick={() => changeQuantity(product.id, -1)}>−</button>
-                    <span>{cart[product.id]}</span>
-                    <button type="button" aria-label={`Agregar una unidad de ${product.name}`} onClick={() => changeQuantity(product.id, 1)}>+</button>
+                    <button type="button" aria-label={`Quitar una unidad de ${line.name}`} onClick={() => changeQuantity(line, -1)}>−</button>
+                    <span>{line.quantity}</span>
+                    <button type="button" aria-label={`Agregar una unidad de ${line.name}`} onClick={() => changeQuantity(line, 1)}>+</button>
                   </div>
                 </li>
               ))}
             </ul>
             <p className="cart-total"><strong>Subtotal</strong><strong>{formatPrice(total)}</strong></p>
-            <ActionLink href={emailDraft("Consulta por equipos JALP Security", message)} variant="dark">Consultar por estos equipos</ActionLink>
+            <ActionLink href="/checkout" variant="dark">Finalizar compra</ActionLink>
           </>
         ) : (
           <>
@@ -143,6 +144,12 @@ export function CartButton({ onOpen }: { onOpen?: () => void }) {
   );
 }
 
+export function ProductImage({ product }: { product: Product }) {
+  if (product.image) return <img className="product-photo" src={product.image} alt="" loading="lazy" />;
+  const artwork = product.artwork ?? "alarm-kit";
+  return <ResponsiveArtwork name={artwork} mobile={`${artwork}-mobile`} />;
+}
+
 export function StockBadge({ product }: { product: Product }) {
   return (
     <span className="product-stock">
@@ -163,12 +170,12 @@ export function AddToCart({ product }: { product: Product }) {
 
 function ProductCard({ product, float, detail }: { product: Product; float: boolean; detail: boolean }) {
   const { add } = useShop();
-  const href = `/equipos/${product.id}`;
+  const href = `/equipos/${encodeURIComponent(product.id)}`;
   return (
     <article className="product-card">
       <div className="product-visual">
         <Animated animation={float ? "productFloat" : "productFloatReverse"} className="product-drawing">
-          <ResponsiveArtwork name={product.artwork} mobile={`${product.artwork}-mobile`} />
+          <ProductImage product={product} />
         </Animated>
         <StockBadge product={product} />
       </div>
@@ -208,29 +215,52 @@ export function ProductGrid({ items, detail = true }: { items: Product[]; detail
   );
 }
 
-const categories = ["Todos", ...new Set(products.map((product) => product.category))];
+const pageSize = 24;
 
-export function Catalog() {
+export function Catalog({ products }: { products: Product[] }) {
+  const categories = ["Todos", ...new Set(products.map((product) => product.category))];
   const [category, setCategory] = useState(categories[0]);
-  const items = category === categories[0] ? products : products.filter((product) => product.category === category);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const top = useRef<HTMLLabelElement>(null);
+  const items = products.filter((product) => (
+    (category === categories[0] || product.category === category) && matchesSearch(product.name, query)
+  ));
+  const pages = Math.max(1, Math.ceil(items.length / pageSize));
+  const current = Math.min(page, pages);
+  function goTo(next: number) {
+    setPage(next);
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   return (
     <>
+      <label className="catalog-search" ref={top}>
+        <span className="sr-only">Buscar equipos</span>
+        <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Buscar equipos por nombre" />
+      </label>
       <div className="catalog-toolbar">
         <div className="chip-list" role="group" aria-label="Filtrar por categoría">
           {categories.map((item) => (
-            <button key={item} type="button" className="chip" aria-pressed={item === category} onClick={() => setCategory(item)}>
+            <button key={item} type="button" className="chip" aria-pressed={item === category} onClick={() => { setCategory(item); setPage(1); }}>
               {item}
             </button>
           ))}
         </div>
         <p role="status">{items.length} {items.length === 1 ? "equipo" : "equipos"}</p>
       </div>
-      <ProductGrid items={items} />
+      {items.length > 0 ? <ProductGrid items={items.slice((current - 1) * pageSize, current * pageSize)} /> : <p className="body-copy">No encontramos equipos con «{query}». <a href="/contacto">Consultanos</a>.</p>}
+      {pages > 1 && (
+        <nav className="pagination" aria-label="Páginas del catálogo">
+          <button type="button" className="chip" disabled={current === 1} onClick={() => goTo(current - 1)}>Anterior</button>
+          <span>Página {current} de {pages}</span>
+          <button type="button" className="chip" disabled={current === pages} onClick={() => goTo(current + 1)}>Siguiente</button>
+        </nav>
+      )}
     </>
   );
 }
 
-export function ProductShelf() {
+export function ProductShelf({ products }: { products: Product[] }) {
   return (
     <section className="section section--bone equipment" id="equipos" aria-labelledby="equipment-title">
       <div className="container">

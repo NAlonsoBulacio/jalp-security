@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CallbackForm, LeadForm } from "../contact-form";
-import { contact } from "../content";
+import { getContact } from "../business";
 import { Animated } from "../design-motion";
 import { HousePreview } from "../hero";
 import { Reputation } from "../reputation";
@@ -22,7 +22,8 @@ const included = [
   ["panic", "Pulsador de emergencia", "Para pedir ayuda sin hacer ruido."],
 ];
 
-export default function HomeAlarmsLanding() {
+export default async function HomeAlarmsLanding() {
+  const contact = await getContact();
   return (
     <div className="landing">
       <header className="landing-header">
@@ -91,7 +92,7 @@ export default function HomeAlarmsLanding() {
       </main>
       <footer className="landing-footer">
         <div className="container">
-          <p>© 2026 JALP Security S.R.L. · {contact.address} · {contact.phone}</p>
+          <p>© 2026 {contact.legalName} · {contact.address} · {contact.phone}</p>
           <ul><li>Privacidad</li><li>Términos</li></ul>
         </div>
       </footer>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { contact, emailDraft } from "./content";
+import { useContact } from "./contact-context";
+import { emailDraft } from "./content";
 import { Icon } from "./ui";
 
 const purposes = ["Quiero un sistema nuevo", "Ya soy cliente: servicio técnico", "Otra consulta"];
@@ -27,13 +28,14 @@ export function CallbackForm({
   placeholder?: string;
   action?: string;
 }) {
+  const contact = useContact();
   const [draftOpened, setDraftOpened] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const phone = event.currentTarget.elements.namedItem("callback-phone") as HTMLInputElement;
     if (!validPhone(phone)) return;
-    window.location.href = emailDraft("Pedido de llamada", `Hola, quisiera que me llamen al ${phone.value.trim()}. Gracias.`);
+    window.location.href = emailDraft(contact.email, "Pedido de llamada", `Hola, quisiera que me llamen al ${phone.value.trim()}. Gracias.`);
     setDraftOpened(true);
   }
 
@@ -61,6 +63,7 @@ export function CallbackForm({
 }
 
 export function LeadForm() {
+  const contact = useContact();
   const [draftOpened, setDraftOpened] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -75,7 +78,7 @@ export function LeadForm() {
       return;
     }
     if (!validPhone(phone)) return;
-    window.location.href = emailDraft("Pedido de llamada: alarma para casa", `Nombre: ${name}\nTeléfono: ${phone.value.trim()}`);
+    window.location.href = emailDraft(contact.email, "Pedido de llamada: alarma para casa", `Nombre: ${name}\nTeléfono: ${phone.value.trim()}`);
     setDraftOpened(true);
   }
 
@@ -149,6 +152,7 @@ function Choices({
 }
 
 export function ContactForm({ page = false }: { page?: boolean }) {
+  const contact = useContact();
   const [purpose, setPurpose] = useState(purposes[0]);
   const [draftOpened, setDraftOpened] = useState(false);
 
@@ -179,7 +183,7 @@ export function ContactForm({ page = false }: { page?: boolean }) {
       `Intereses: ${fields.getAll("interest").join(", ") || "A definir"}`,
       message && `\n${message}`,
     ].filter(Boolean).join("\n");
-    window.location.href = emailDraft("Consulta desde la web de JALP Security", body);
+    window.location.href = emailDraft(contact.email, "Consulta desde la web de JALP Security", body);
     setDraftOpened(true);
   }
 

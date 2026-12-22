@@ -1,29 +1,35 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPrice, products } from "../../../content";
+import { getProduct, getProducts } from "../../../catalog";
+import { formatPrice } from "../../../content";
 import { Animated } from "../../../design-motion";
 import { Breadcrumb } from "../../../page-parts";
-import { AddToCart, ProductGrid, StockBadge } from "../../../shop";
-import { ActionLink, Icon, ResponsiveArtwork, SectionLabel } from "../../../ui";
+import { AddToCart, ProductGrid, ProductImage, StockBadge } from "../../../shop";
+import { ActionLink, Icon, SectionLabel } from "../../../ui";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const dynamicParams = false;
+export const revalidate = 300;
 
-export function generateStaticParams() {
-  return products.map(({ id }) => ({ id }));
+export async function generateStaticParams() {
+  return (await getProducts()).map(({ id }) => ({ id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = products.find((item) => item.id === id);
+  const product = await getProduct(id);
   return { title: product?.name, description: product?.description };
 }
 
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
-  const product = products.find((item) => item.id === id);
+  const product = await getProduct(id);
   if (!product) notFound();
+  const products = await getProducts();
+  const related = [
+    ...products.filter((item) => item.id !== product.id && item.category === product.category),
+    ...products.filter((item) => item.category !== product.category),
+  ].slice(0, 3);
 
   const camera = product.category === "Cámaras";
 
@@ -35,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="product-detail">
             <div className="product-figure">
               <Animated animation="productFloat">
-                <ResponsiveArtwork name={product.artwork} mobile={`${product.artwork}-mobile`} />
+                <ProductImage product={product} />
               </Animated>
             </div>
             <div className="section-intro">
@@ -44,7 +50,7 @@ export default async function ProductPage({ params }: Props) {
                 <StockBadge product={product} />
               </div>
               <h1 id="page-title">{product.name.slice(0, -product.emphasis.length)}<em>{product.emphasis}</em></h1>
-              <p className="lead">{product.description}</p>
+              {product.description && <p className="lead">{product.description}</p>}
               <p className="product-price">{product.price === null ? "A cotizar" : formatPrice(product.price)}</p>
               <div className="product-buy">
                 {product.price !== null && <AddToCart product={product} />}
@@ -79,7 +85,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 id="related-title">Otros equipos de la tienda</h2>
             <ActionLink href="/equipos" variant="outline">Ver catálogo</ActionLink>
           </div>
-          <ProductGrid items={products.filter((item) => item.id !== product.id)} />
+          <ProductGrid items={related} />
         </div>
       </section>
     </div>

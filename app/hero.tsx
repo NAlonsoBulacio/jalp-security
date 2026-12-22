@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { contact } from "./content";
+import { getContact } from "./business";
 import { Animated, type AnimationName } from "./design-motion";
 import { CallbackForm } from "./contact-form";
 import { ActionLink, Icon, ResponsiveArtwork, SectionLabel } from "./ui";
@@ -92,7 +92,8 @@ export function HousePreview() {
   );
 }
 
-export function Hero() {
+export async function Hero() {
+  const contact = await getContact();
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
@@ -128,7 +129,7 @@ export function Hero() {
           <div><dt>En Rosario</dt><dd>Desde 2006</dd></div>
           <div><dt>Monitoreo</dt><dd>Los 365 días, las 24 horas</dd></div>
           <div><dt>Tu alarma comunica por</dt><dd>Línea, radio, GPRS e internet</dd></div>
-          <div><dt>Estamos en</dt><dd><a href={contact.maps}>Cafferata 346</a></dd></div>
+          <div><dt>Estamos en</dt><dd><a href={contact.maps}>{contact.address.split(",")[0]}</a></dd></div>
         </dl>
       </div>
     </>

@@ -1,4 +1,4 @@
-import { contact } from "./content";
+import { getContact } from "./business";
 import { Animated } from "./design-motion";
 import { ActionLink, ResponsiveArtwork, SectionLabel } from "./ui";
 
@@ -23,7 +23,8 @@ const shortReviews = [
 
 const stars = ["starOne", "starTwo", "starThree", "starFour", "starFive"] as const;
 
-export function Reputation() {
+export async function Reputation() {
+  const contact = await getContact();
   return (
     <section className="reputation section" id="empresa" aria-labelledby="company-title">
       <ResponsiveArtwork name="trust-arcs" mobile="trust-arcs-mobile" className="trust-arcs" />

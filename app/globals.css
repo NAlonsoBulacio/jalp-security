@@ -1,5 +1,6 @@
 @import "./home.css";
 @import "./pages.css";
+@import "./store.css";
 
 :root {
   --paper: #fff;

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { contact, emailDraft } from "../../content";
+import { getContact } from "../../business";
+import { emailDraft } from "../../content";
 import { Breadcrumb, CtaBanner, NumberedCards } from "../../page-parts";
 import { Reviews } from "../../reputation";
 import { ActionLink, asset, Icon, SectionLabel } from "../../ui";
 
 export const metadata: Metadata = { title: "Sobre nosotros" };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getContact();
   return (
     <div className="interior">
       <section className="page-intro" aria-labelledby="page-title">
@@ -48,7 +50,7 @@ export default function AboutPage() {
           <ActionLink
             className="jobs-action"
             variant="dark"
-            href={emailDraft("Currículum: trabajá con nosotros", "Hola, quisiera sumarme a JALP Security. Adjunto mi currículum.\n\nNombre:\nTeléfono:\nPuesto de interés:")}
+            href={emailDraft(contact.email, "Currículum: trabajá con nosotros", "Hola, quisiera sumarme a JALP Security. Adjunto mi currículum.\n\nNombre:\nTeléfono:\nPuesto de interés:")}
           >
             Enviar mi CV
           </ActionLink>

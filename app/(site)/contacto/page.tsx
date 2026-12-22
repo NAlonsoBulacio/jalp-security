@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ContactForm } from "../../contact-form";
-import { contact } from "../../content";
+import { getContact } from "../../business";
 import { Breadcrumb, NumberedCards } from "../../page-parts";
 import { SectionLabel } from "../../ui";
 
 export const metadata: Metadata = { title: "Contacto" };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact();
   return (
     <div className="interior">
       <section className="page-intro" aria-labelledby="page-title">

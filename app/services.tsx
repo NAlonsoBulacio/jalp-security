@@ -1,4 +1,5 @@
-import { contact, faqTopics, services } from "./content";
+import { getContact } from "./business";
+import { faqTopics, services } from "./content";
 import { ContactForm } from "./contact-form";
 import { Animated } from "./design-motion";
 import { ActionLink, Icon, SectionLabel } from "./ui";
@@ -213,7 +214,8 @@ export function Faq({ href = "/contacto" }: { href?: string }) {
   );
 }
 
-export function VisitBanner() {
+export async function VisitBanner() {
+  const contact = await getContact();
   return (
     <section className="visit-banner" aria-labelledby="visit-title">
       <Animated animation="closingArcs" className="visit-arcs"><Icon name="closing-arcs" /></Animated>
@@ -231,7 +233,8 @@ export function VisitBanner() {
   );
 }
 
-export function Contact() {
+export async function Contact() {
+  const contact = await getContact();
   return (
     <section className="section" id="contacto" aria-labelledby="contact-title">
       <div className="container contact-grid">

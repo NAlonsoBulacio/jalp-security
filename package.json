@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test app/store.test.mjs"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -15,11 +16,14 @@
     "@fontsource-variable/archivo": "5.3.1",
     "motion": "15.0.3",
     "next": "16.5.2",
+    "nodemailer": "10.6.10",
+    "postgres": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "7.0.2"

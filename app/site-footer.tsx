@@ -1,11 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { contact, contactHref, navigationFor } from "./content";
+import { useContact } from "./contact-context";
+import { consumerClaimsUrl, contactHref, navigationFor } from "./content";
 import { Animated } from "./design-motion";
 import { ActionLink, asset, Icon } from "./ui";
 
 export function SiteFooter() {
+  const contact = useContact();
+  const socials = [["Instagram", contact.instagram], ["Facebook", contact.facebook], ["LinkedIn", contact.linkedin]].filter(([, href]) => href);
   const pathname = usePathname();
   const navigation = navigationFor(pathname);
   const links = navigation.slice(0, 4);
@@ -48,13 +51,11 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="footer-legal">
-            <p>© 2026 JALP Security S.R.L.</p>
+            <p>© 2026 {contact.legalName}</p>
             <ul>
-              <li>Instagram</li>
-              <li><a href="https://www.facebook.com/139012689456808/">Facebook</a></li>
-              <li><a href="https://ar.linkedin.com/in/jalpsecurity">LinkedIn</a></li>
-              <li>Privacidad</li>
-              <li>Términos</li>
+              {socials.map(([label, href]) => <li key={label}><a href={href}>{label}</a></li>)}
+              <li><a href="/terminos">Términos y condiciones</a></li>
+              <li><a href={consumerClaimsUrl}>Defensa de las y los Consumidores. Para reclamos ingrese aquí</a></li>
             </ul>
           </div>
         </div>

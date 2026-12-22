@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { getProducts } from "../../catalog";
 import { Breadcrumb, CtaBanner } from "../../page-parts";
 import { Catalog } from "../../shop";
 import { ActionLink, SectionLabel } from "../../ui";
 
 export const metadata: Metadata = { title: "Equipos de seguridad" };
+export const revalidate = 300;
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
   return (
     <div className="interior">
       <section className="page-intro page-intro--catalog" aria-labelledby="page-title">
@@ -19,7 +21,7 @@ export default function CatalogPage() {
             </div>
             <ActionLink href="/contacto" variant="outline">Consultar por equipos</ActionLink>
           </div>
-          <Catalog />
+          <Catalog products={await getProducts()} />
         </div>
       </section>
       <CtaBanner
