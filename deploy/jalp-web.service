@@ -1,0 +1,21 @@
+[Unit]
+Description=JALP Security: tienda web (Next.js en 127.0.0.1:3400)
+After=network.target postgresql.service
+
+[Service]
+User=jalp
+Group=jalp
+WorkingDirectory=/var/www/jalp/app
+EnvironmentFile=/var/www/jalp/.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3400
+Restart=on-failure
+RestartSec=5
+MemoryMax=768M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/jalp/app/.next
+
+[Install]
+WantedBy=multi-user.target

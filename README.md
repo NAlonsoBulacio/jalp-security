@@ -43,6 +43,8 @@ El costo de envío se coordina aparte con el cliente: no se cobra en la web.
 
 En Vercel: importar este repositorio, crear una base Postgres (por ejemplo Neon, desde el Marketplace de Vercel) y cargar las variables de `.env.example` en Settings → Environment Variables. Después de cambiar variables, volvé a desplegar.
 
+En el VPS: ver [`DEPLOY_VPS.md`](DEPLOY_VPS.md).
+
 En un servidor propio con Node:
 
 ```powershell

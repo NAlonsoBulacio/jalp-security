@@ -1,0 +1,2 @@
+# Estos archivos corren en Linux: git archive no debe pasarlos a CRLF.
+deploy/** text eol=lf
