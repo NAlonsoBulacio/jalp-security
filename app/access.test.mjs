@@ -291,6 +291,22 @@ test("an approved customer buys, and the payment notice works without their sess
   assert.deepEqual(await run(checkout.retryPayment, id), { to: `/pedido/${id}` }, "someone else's order isn't charged");
 });
 
+test("the panel takes 4 wrong passwords, then not even the right one; signing in starts the count again", async () => {
+  jar.clear();
+  const enter = async (password) => (await run(admin.login, form({ name: "Juan Carlos", password }))).to;
+  for (let round = 0; round < 2; round++) {
+    for (let tries = 0; tries < 3; tries++) assert.match(await enter("incorrecta"), /error=1/);
+    assert.doesNotMatch(await enter(env.ADMIN_PASSWORD), /error/);
+  }
+  jar.clear();
+  for (let tries = 0; tries < 4; tries++) assert.match(await enter("incorrecta"), /error=1/);
+  assert.match(await enter(env.ADMIN_PASSWORD), /error=2/);
+  assert.equal(jar.has("jalp-admin"), false);
+  await sql`update attempts set reset_at = now() - interval '1 second'`;
+  assert.doesNotMatch(await enter(env.ADMIN_PASSWORD), /error/, "it opens again when the wait is over");
+  jar.clear();
+});
+
 test("repeated attempts are stopped, and logs carry no emails or links", async () => {
   let answer;
   for (let tries = 0; tries < 11; tries++) answer = await signIn("rita@cliente.test", "incorrecta");

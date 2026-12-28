@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { saveBusiness } from "../business";
 import { businessDefaults, parseBusiness, type BusinessInfo } from "../content";
 import { decideAccess, getCustomer, isDecision, sendAccessMail, type Customer } from "../customers";
-import { tooMany } from "../limits";
+import { clearAttempts, tooMany } from "../limits";
 import { notify } from "../mail";
 import { getOrder, setFeatured, updateStatus, type OrderStatus } from "../orders";
 import { orderPaid, recordSale, undoSale } from "../payments";
@@ -40,6 +40,7 @@ export async function login(form: FormData) {
   back.delete("error");
   if (await tooMany("admin")) redirect(`/admin?${back}&error=2`);
   if (!token || !same(String(form.get("password") ?? ""), process.env.ADMIN_PASSWORD ?? "")) redirect(`/admin?${back}&error=1`);
+  await clearAttempts("admin");
   const options = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: 60 * 60 * 24 * 7 } as const;
   const store = await cookies();
   store.set(cookieName, token, options);

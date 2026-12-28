@@ -234,7 +234,7 @@ async function CustomersView({ query, status, page, id }: { query: string; statu
   );
 }
 
-const loginErrors: Record<string, string> = { "1": "Contraseña incorrecta.", "2": "Demasiados intentos. Esperá unos minutos y probá de nuevo." };
+const loginErrors: Record<string, string> = { "1": "Contraseña incorrecta.", "2": "Demasiados intentos. Esperá 15 minutos y probá de nuevo." };
 
 export default async function AdminPage({ searchParams }: Props) {
   const query = await searchParams;
