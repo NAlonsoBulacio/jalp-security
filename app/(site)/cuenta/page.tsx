@@ -3,9 +3,9 @@ import { safeReturn } from "../../accounts";
 import { formatPrice } from "../../content";
 import { currentCustomer } from "../../customers";
 import { listCustomerOrders, statusLabels } from "../../orders";
-import { SectionLabel } from "../../ui";
+import { ActionLink, SectionLabel } from "../../ui";
 import { logout } from "./actions";
-import { LoginForm, RegisterForm } from "./account-forms";
+import { LoginForm } from "./account-forms";
 
 export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false } };
 
@@ -25,12 +25,16 @@ export default async function AccountPage({ searchParams }: Props) {
           <div className="container">
             <div className="section-intro">
               <SectionLabel>Tienda JALP</SectionLabel>
-              <h1 id="page-title">{back === "/checkout" ? "Ingresá para finalizar tu compra" : "Mi cuenta"}</h1>
-              {back === "/checkout" && <p className="lead">Para comprar necesitás una cuenta: así seguís tus pedidos y te avisamos cada novedad por correo. Tu carrito queda guardado.</p>}
+              <h1 id="page-title">Acceso a la tienda</h1>
+              <p className="lead">Para consultar productos, ver precios y comprar, necesitás una cuenta aprobada por JALP Security.</p>
             </div>
             <div className="account-grid">
               <LoginForm back={back} />
-              <RegisterForm back={back} />
+              <div className="contact-form contact-form--page account-form">
+                <h2>Soy cliente nuevo</h2>
+                <p className="body-copy">Completá tus datos para que nuestro equipo pueda revisar tu solicitud.</p>
+                <ActionLink href={`/cuenta/solicitar?${new URLSearchParams({ volver: back })}`}>Solicitar acceso</ActionLink>
+              </div>
             </div>
           </div>
         </section>
@@ -46,6 +50,9 @@ export default async function AccountPage({ searchParams }: Props) {
           <div className="section-intro">
             <SectionLabel>Mi cuenta</SectionLabel>
             <h1 id="page-title">Hola, {customer.name.split(" ")[0]}</h1>
+            {customer.status === "pending" && <p className="lead" role="status">El equipo de JALP Security está revisando tu cuenta. Te avisaremos por correo cuando puedas ingresar a la tienda.</p>}
+            {customer.status === "invited" && <p className="lead" role="status">JALP Security aprobó tu cuenta. Para activarla, creá tu contraseña con el enlace que te enviamos por correo. Si no lo encontrás, <a href="/cuenta/recuperar">pedí uno nuevo</a>.</p>}
+            {customer.status === "active" && <ActionLink href="/equipos" variant="dark">Ir a la tienda</ActionLink>}
           </div>
           <div className="account-grid">
             <div className="checkout-summary">
@@ -59,7 +66,7 @@ export default async function AccountPage({ searchParams }: Props) {
             </div>
             <div className="checkout-summary">
               <h2>Tus pedidos</h2>
-              {orders.length === 0 ? <p className="body-copy">Todavía no hiciste pedidos. <a href="/equipos">Ver equipos</a>.</p> : (
+              {orders.length === 0 ? <p className="body-copy">Todavía no hiciste pedidos.</p> : (
                 <ul className="cart-lines">
                   {orders.map((order) => (
                     <li key={order.id}>

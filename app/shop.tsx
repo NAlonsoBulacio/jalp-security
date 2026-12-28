@@ -8,6 +8,8 @@ import { ActionLink, Icon, ResponsiveArtwork, SectionLabel } from "./ui";
 export type CartLine = { id: string; name: string; price: number; quantity: number };
 type Cart = Record<string, CartLine>;
 type Shop = {
+  /** False without access to the store: there is no cart to show. */
+  enabled: boolean;
   ready: boolean;
   lines: CartLine[];
   count: number;
@@ -18,7 +20,6 @@ type Shop = {
 };
 
 const ShopContext = createContext<Shop | null>(null);
-const cartKey = "jalp-cart";
 
 export function useShop() {
   const shop = useContext(ShopContext);
@@ -26,7 +27,7 @@ export function useShop() {
   return shop;
 }
 
-function readCart(): Cart {
+function readCart(cartKey: string): Cart {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(cartKey) ?? "{}");
     if (!saved || typeof saved !== "object") return {};
@@ -40,16 +41,19 @@ function readCart(): Cart {
   }
 }
 
-export function ShopProvider({ children }: { children: ReactNode }) {
+/** `owner` is the customer with access to the store. Each one has their own cart in the browser, so whoever signs in next doesn't see it. */
+export function ShopProvider({ owner, children }: { owner?: string; children: ReactNode }) {
+  const cartKey = `jalp-cart-${owner}`;
   const [cart, setCart] = useState<Cart>({});
   const [ready, setReady] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    setCart(readCart());
+    if (!owner) return;
+    setCart(readCart(cartKey));
     setReady(true);
-  }, []);
+  }, [owner, cartKey]);
 
   useEffect(() => {
     if (!ready) return;
@@ -58,7 +62,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     } catch {
       // The cart still works for the current visit when storage is unavailable.
     }
-  }, [cart, ready]);
+  }, [cart, cartKey, ready]);
 
   const lines = Object.values(cart);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -81,7 +85,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ShopContext.Provider value={{ ready, lines, count, total, add, clear: () => setCart({}), showCart: () => dialog.current?.showModal() }}>
+    <ShopContext.Provider value={{ enabled: Boolean(owner), ready, lines, count, total, add, clear: () => setCart({}), showCart: () => dialog.current?.showModal() }}>
       {children}
       <span className="sr-only" role="status">{announcement}</span>
       <dialog ref={dialog} className="shop-dialog" aria-labelledby="cart-title">
@@ -129,7 +133,8 @@ function CloseDialog({ onClose }: { onClose: () => void }) {
 }
 
 export function CartButton({ onOpen }: { onOpen?: () => void }) {
-  const { count, showCart } = useShop();
+  const { enabled, count, showCart } = useShop();
+  if (!enabled) return null;
   return (
     <button
       className="circle-button cart-button"
@@ -260,7 +265,8 @@ export function Catalog({ products }: { products: Product[] }) {
   );
 }
 
-export function ProductShelf({ products }: { products: Product[] }) {
+/** Without `products`, for visitors without access to the store, it says how to get in. */
+export function ProductShelf({ products }: { products?: Product[] }) {
   return (
     <section className="section section--bone equipment" id="equipos" aria-labelledby="equipment-title">
       <div className="container">
@@ -271,7 +277,8 @@ export function ProductShelf({ products }: { products: Product[] }) {
           </div>
           <ActionLink href="/equipos" variant="outline">Ver la tienda</ActionLink>
         </div>
-        <ProductGrid items={products} detail={false} />
+        {products ? <ProductGrid items={products} detail={false} />
+          : <p className="body-copy">Para consultar productos, ver precios y comprar, necesitás una cuenta aprobada por JALP Security.</p>}
       </div>
     </section>
   );

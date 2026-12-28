@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import { checkPassword, hashPassword, passwordError, safeReturn, validEmail, validPhone } from "./accounts.ts";
+import { isCompany, parseRequest, validEmail, validPhone } from "./access-rules.ts";
+import { checkPassword, hashPassword, passwordError, safeReturn } from "./accounts.ts";
 import { priceCart } from "./cart.ts";
 import { businessDefaults, contactLinks, parseBusiness } from "./content.ts";
 import { validMercadoPagoSignature, validSmartockSignature } from "./signatures.ts";
@@ -76,5 +77,24 @@ test("accounts: passwords, emails and where to go after signing in", async () =>
   assert.equal(validPhone("1234"), false);
 
   assert.equal(safeReturn("/checkout"), "/checkout");
-  for (const bad of ["https://malo.com", "//malo.com", "/\\malo.com", undefined, ""]) assert.equal(safeReturn(bad), "/cuenta", String(bad));
+  assert.equal(safeReturn("/equipos/camara?a=1"), "/equipos/camara?a=1");
+  assert.equal(safeReturn("//malo.com", "/equipos"), "/equipos");
+  for (const bad of ["https://malo.com", "//malo.com", "/\\malo.com", "/\t/malo.com", "/.//malo.com", undefined, ""]) assert.equal(safeReturn(bad), "/cuenta", String(bad));
+});
+
+test("access request: required fields, formats and company data", () => {
+  const person = {
+    firstName: " Ana ", lastName: "Pérez", dni: "30.123.456", email: "ANA@Ejemplo.com ", phone: "341 555-0000",
+    address: "Córdoba 1234", city: "Rosario", province: "Santa Fe", postalCode: "s2000abc",
+  };
+  const parse = (changes) => parseRequest((field) => ({ ...person, ...changes })[field]);
+  const { request, errors } = parse({ companyName: "Sobra S.A." });
+  assert.deepEqual(errors, {});
+  assert.deepEqual([request.firstName, request.dni, request.email, request.postalCode, request.companyName], ["Ana", "30123456", "ana@ejemplo.com", "S2000ABC", ""]);
+  assert.deepEqual(Object.keys(parseRequest(() => undefined).errors), Object.keys(person).toSorted((a, b) => Object.keys(request).indexOf(a) - Object.keys(request).indexOf(b)));
+  for (const [field, value] of [["dni", "3O123456"], ["email", "ana"], ["phone", "123"], ["province", "Montevideo"], ["postalCode", "20"], ["cuit", "30-12345678-0"], ["taxCondition", "Otra"], ["city", "x".repeat(81)]]) {
+    assert.deepEqual(Object.keys(parse({ [field]: value }).errors), [field]);
+  }
+  assert.equal(parse({ cuit: "30-50001091-2", companyName: "Empresa S.A." }).request.companyName, "Empresa S.A.");
+  assert.equal(isCompany("20-30123456-3"), false);
 });

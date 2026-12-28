@@ -35,7 +35,7 @@ const sections = (contact: Contact): [id: string, title: string, paragraphs: str
     "Los productos nuevos tienen la garantía legal de la Ley 24.240 por defectos de fabricación, además de la garantía del fabricante cuando corresponda. Para usarla, escribinos con tu número de pedido.",
   ]],
   ["datos", "Datos personales", [
-    "Usamos tus datos solo para procesar el pedido, coordinar la entrega y avisarte el estado de la compra. No los compartimos con terceros, salvo con Mercado Pago para procesar el pago.",
+    "Usamos tus datos solo para revisar tu solicitud de acceso a la tienda, procesar el pedido, coordinar la entrega y avisarte el estado de la compra. No los compartimos con terceros, salvo con Mercado Pago para procesar el pago.",
   ]],
 ];
 

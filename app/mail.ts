@@ -6,10 +6,11 @@ import { siteUrl, type Order } from "./orders";
 
 let transport: Transporter | undefined;
 
+/** False when there is no SMTP server; throws when the server fails. Logs never carry the recipient or the content. */
 async function send(to: string, subject: string, html: string, replyTo: string) {
   if (!process.env.SMTP_HOST) {
-    console.info(`[correo] SMTP sin configurar, no se envió «${subject}» a ${to}`);
-    return;
+    console.info(`[correo] SMTP sin configurar, no se envió «${subject}»`);
+    return false;
   }
   const port = Number(process.env.SMTP_PORT || 465);
   transport ??= nodemailer.createTransport({
@@ -17,9 +18,17 @@ async function send(to: string, subject: string, html: string, replyTo: string) 
     port,
     secure: port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    connectionTimeout: 10_000, // The admin panel waits for the invites to go out.
   });
   await transport.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, replyTo, to, subject, html });
-  console.info(`[correo] enviado «${subject}» a ${to}`);
+  console.info(`[correo] enviado «${subject}»`);
+  return true;
+}
+
+/** Only the code: the error's text carries the recipient's address. */
+export function logMailError(error: unknown) {
+  const { code, responseCode, name } = error as { code?: string; responseCode?: number; name?: string };
+  console.error("[correo] no se pudo enviar", code ?? name, responseCode ?? "");
 }
 
 function escape(text: string) {
@@ -73,8 +82,12 @@ function orderLink(order: Order) {
   return `<p style="margin:24px 0 0">${button(`${siteUrl}/pedido/${order.id}`, "Ver mi pedido")}</p>`;
 }
 
-function hello(order: Order) {
-  return `<p style="margin:0 0 16px">Hola ${escape(order.name.split(" ")[0])},</p>`;
+function hello({ name }: { name: string }) {
+  return paragraph(`Hola ${escape(name.split(" ")[0])},`);
+}
+
+function paragraph(text: string) {
+  return `<p style="margin:0 0 16px">${text}</p>`;
 }
 
 const customerMail = {
@@ -147,32 +160,58 @@ export function notify(event: keyof typeof customerMail, order: Order) {
     if (event === "created") jobs.push(send(admin, `Nuevo pedido #${order.number} por transferencia`, adminMail(order, contact, `Nuevo pedido #${order.number}: esperando transferencia`), raw.email));
     if (event === "paid" && order.paymentMethod === "mercadopago") jobs.push(send(admin, `Nueva venta #${order.number} con Mercado Pago`, adminMail(order, contact, `Nueva venta #${order.number}: pago aprobado`), raw.email));
     for (const result of await Promise.allSettled(jobs)) {
-      if (result.status === "rejected") console.error("[correo] no se pudo enviar", result.reason);
+      if (result.status === "rejected") logMailError(result.reason);
     }
   });
 }
 
+type Recipient = { id: string; name: string; email: string };
+
 const accountMail = {
-  welcome: (name: string, contact: Contact) => [
-    "Bienvenido a JALP Security",
-    layout(contact, "Tu cuenta está lista", `<p style="margin:0 0 16px">Hola ${escape(name.split(" ")[0])},</p>
-      <p style="margin:0 0 16px">Creaste tu cuenta en la tienda de JALP Security. Desde ahí podés comprar equipos y seguir tus pedidos.</p>
-      <p style="margin:24px 0 0">${button(`${siteUrl}/cuenta`, "Ir a mi cuenta")}</p>`),
+  request: (customer: Recipient, contact: Contact) => [
+    "Recibimos tu solicitud",
+    layout(contact, "Recibimos tu solicitud", `${hello(customer)}${paragraph("El equipo de JALP Security va a revisar tus datos. Te avisaremos por correo cuando puedas ingresar a la tienda.")}`),
   ],
-  reset: (name: string, contact: Contact, link: string) => [
+  invite: (customer: Recipient, contact: Contact, link: string) => [
+    "Activá tu cuenta de JALP Security",
+    layout(contact, "Aprobamos tu acceso a la tienda", `${hello(customer)}${paragraph("Para activar tu cuenta, creá tu contraseña. El enlace vale por 72 horas y se puede usar una sola vez.")}
+      <p style="margin:24px 0">${button(link, "Crear mi contraseña")}</p>
+      <p style="margin:0;color:#5d584e;font-size:14px">Si el enlace venció, pedí uno nuevo desde «Olvidé mi contraseña».</p>`),
+  ],
+  approved: (customer: Recipient, contact: Contact) => [
+    "Ya podés ingresar a la tienda",
+    layout(contact, "Ya podés ingresar a la tienda", `${hello(customer)}${paragraph("Tu cuenta de JALP Security tiene acceso a la tienda. Ingresá con tu correo y la contraseña de siempre.")}
+      <p style="margin:24px 0 0">${button(`${siteUrl}/cuenta?volver=/equipos`, "Ingresar a la tienda")}</p>`),
+  ],
+  reset: (customer: Recipient, contact: Contact, link: string) => [
     "Restablecé tu contraseña",
-    layout(contact, "Restablecé tu contraseña", `<p style="margin:0 0 16px">Hola ${escape(name.split(" ")[0])},</p>
-      <p style="margin:0 0 16px">Pediste una contraseña nueva para tu cuenta. El enlace vale por una hora y se puede usar una sola vez.</p>
+    layout(contact, "Restablecé tu contraseña", `${hello(customer)}${paragraph("Pediste una contraseña nueva para tu cuenta. El enlace vale por una hora y se puede usar una sola vez.")}
       <p style="margin:24px 0">${button(link, "Elegir contraseña nueva")}</p>
       <p style="margin:0;color:#5d584e;font-size:14px">Si no lo pediste, ignorá este correo: tu contraseña no cambia.</p>`),
   ],
-};
+} satisfies Record<string, (customer: Recipient, contact: Contact, link: string) => string[]>;
 
-/** Account emails (welcome, password reset), sent after the response like the order emails. */
-export function notifyAccount(event: "welcome" | "reset", customer: { name: string; email: string }, link = "") {
+/** Sends an account email now. False when there is no SMTP server. */
+export async function mailAccount(event: keyof typeof accountMail, customer: Recipient, link = "") {
+  const raw = await getContact();
+  const [subject, html] = accountMail[event](customer, escapeContact(raw), link);
+  return send(customer.email, subject, html, raw.email);
+}
+
+/** Sends an account email after the response, like the order emails. */
+export function notifyAccount(event: keyof typeof accountMail, customer: Recipient, link: string) {
+  after(() => mailAccount(event, customer, link).catch(logMailError));
+}
+
+/** Confirms a new access request to the customer and tells the store, after the response. */
+export function notifyRequest(customer: Recipient) {
   after(async () => {
     const raw = await getContact();
-    const [subject, html] = accountMail[event](customer.name, escapeContact(raw), link);
-    await send(customer.email, subject, html, raw.email).catch((error) => console.error("[correo] no se pudo enviar", error));
+    const html = layout(escapeContact(raw), "Nueva solicitud de acceso", `${paragraph(`<strong>${escape(customer.name)}</strong> pidió acceso a la tienda. Revisá sus datos para aprobar o rechazar la solicitud.`)}
+      <p style="margin:24px 0 0">${button(`${siteUrl}/admin?ver=clientes&usuario=${customer.id}`, "Ver la solicitud")}</p>`);
+    const jobs = [mailAccount("request", customer), send(process.env.ADMIN_EMAIL || raw.email, "Nueva solicitud de acceso a la tienda", html, raw.email)];
+    for (const result of await Promise.allSettled(jobs)) {
+      if (result.status === "rejected") logMailError(result.reason);
+    }
   });
 }

@@ -2,14 +2,16 @@ import { Hero, ServiceTicker } from "../hero";
 import { Reputation } from "../reputation";
 import { Contact, Faq, Monitoring, Solutions, VisitBanner } from "../services";
 import { getProducts } from "../catalog";
+import { storeCustomer } from "../customers";
 import { listFeatured } from "../orders";
 import { ProductShelf } from "../shop";
 
-export const revalidate = 300;
-
 /** The products picked in the admin panel; without any (or without a database), the first equipment of the catalog. */
 async function homeProducts() {
-  const products = await getProducts();
+  const products = await getProducts().catch((error) => {
+    console.error("[home] no se pudieron leer los productos", error);
+    return [];
+  });
   const featured = await listFeatured().catch((error) => {
     console.error("[home] no se pudieron leer los destacados", error);
     return [];
@@ -25,7 +27,7 @@ export default async function Home() {
     <>
       <Hero />
       <ServiceTicker />
-      <ProductShelf products={await homeProducts()} />
+      <ProductShelf products={(await storeCustomer()) && await homeProducts()} />
       <Solutions />
       <Monitoring />
       <Reputation />

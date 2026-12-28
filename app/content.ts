@@ -203,7 +203,7 @@ export function emailDraft(email: string, subject: string, body: string) {
 }
 
 // Lowercase without accents, so "electronica" finds "ELECTRÓNICA".
-function plain(text: string) {
+export function plain(text: string) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 

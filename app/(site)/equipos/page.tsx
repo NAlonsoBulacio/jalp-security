@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { getProducts } from "../../catalog";
+import { requireStoreCustomer } from "../../customers";
 import { Breadcrumb, CtaBanner } from "../../page-parts";
 import { Catalog } from "../../shop";
 import { ActionLink, SectionLabel } from "../../ui";
 
 export const metadata: Metadata = { title: "Equipos de seguridad" };
-export const revalidate = 300;
 
 export default async function CatalogPage() {
+  await requireStoreCustomer("/equipos");
   return (
     <div className="interior">
       <section className="page-intro page-intro--catalog" aria-labelledby="page-title">

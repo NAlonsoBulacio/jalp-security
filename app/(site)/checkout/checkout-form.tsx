@@ -18,7 +18,7 @@ function Choice({ name, value, label, detail, checked, onChange }: {
 }
 
 export function CheckoutForm({ customer, prices, mercadoPago, transfer }: {
-  customer: { name: string; email: string; phone: string }; prices: Record<string, number>; mercadoPago: boolean; transfer: boolean;
+  customer: { name: string; email: string; phone: string; address: string }; prices: Record<string, number>; mercadoPago: boolean; transfer: boolean;
 }) {
   const shop = useShop();
   const { ready, clear } = shop;
@@ -26,6 +26,8 @@ export function CheckoutForm({ customer, prices, mercadoPago, transfer }: {
   const total = lines.reduce((sum, line) => sum + Math.round(line.price * 100) * line.quantity, 0) / 100;
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const [delivery, setDelivery] = useState("retiro");
+  // Kept here: the field goes away with "Retiro", and coming back must not undo what they typed.
+  const [address, setAddress] = useState(customer.address);
   const [payment, setPayment] = useState(mercadoPago ? "mercadopago" : "transfer");
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export function CheckoutForm({ customer, prices, mercadoPago, transfer }: {
             <div className="contact-fields">
               <label className="checkout-wide">
                 <span>Dirección, localidad y código postal <b aria-hidden="true">*</b></span>
-                <input name="address" autoComplete="street-address" maxLength={300} required placeholder="Ej.: Córdoba 1234, piso 2, Rosario, 2000" />
+                <input name="address" autoComplete="street-address" maxLength={300} required placeholder="Ej.: Córdoba 1234, piso 2, Rosario, 2000" value={address} onChange={(event) => setAddress(event.target.value)} />
               </label>
             </div>
           )}

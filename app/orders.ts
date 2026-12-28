@@ -77,6 +77,26 @@ const schema = `
   );
   alter table orders add column if not exists customer_id uuid references customers;
   create index if not exists orders_customer_idx on orders (customer_id, created_at desc);
+  -- Store access. JALP decides "access"; "verified_at" is set when the customer chooses a password from an emailed link.
+  -- Customers from before the approvals stay as pending, with their password and orders.
+  alter table customers alter column password_hash drop not null;
+  alter table customers add column if not exists access text not null default 'pending';
+  alter table customers add column if not exists verified_at timestamptz;
+  alter table customers add column if not exists status text generated always as (
+    case when access <> 'approved' then access when verified_at is null then 'invited' else 'active' end) stored;
+  alter table customers add column if not exists profile jsonb not null default '{}';
+  alter table customers add column if not exists return_to text not null default '';
+  alter table customers add column if not exists decision text;
+  alter table customers add column if not exists decided_at timestamptz;
+  alter table customers add column if not exists decided_by text;
+  alter table customers add column if not exists access_mail_at timestamptz;
+  create index if not exists customers_status_idx on customers (status, created_at desc);
+  create unique index if not exists customer_tokens_invite_idx on customer_tokens (customer_id) where kind = 'invite';
+  create table if not exists attempts (
+    key text primary key,
+    count integer not null,
+    reset_at timestamptz not null
+  );
 `;
 
 let client: postgres.Sql | undefined;
@@ -97,7 +117,7 @@ function toOrder(row: postgres.Row) {
   return { ...row, total: Number(row.total) } as Order;
 }
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function createOrder(order: Omit<Order, "id" | "number" | "createdAt" | "paymentId" | "smartockOrder">) {
   const sql = await db();
