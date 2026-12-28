@@ -3,9 +3,9 @@
 import { redirect } from "next/navigation";
 import { priceCart } from "../../cart";
 import { getProducts } from "../../catalog";
-import { validEmail, validPhone } from "../../accounts";
+import { validEmail, validPhone } from "../../access-rules";
 import { formatPrice } from "../../content";
-import { currentCustomer } from "../../customers";
+import { currentCustomer, requireStoreCustomer } from "../../customers";
 import { notify } from "../../mail";
 import { getTransferDetails } from "../../business";
 import { createOrder, getOrder, type PaymentMethod } from "../../orders";
@@ -17,6 +17,7 @@ export async function placeOrder(_: CheckoutState, form: FormData): Promise<Chec
   const customer = await currentCustomer();
   // Not a redirect: the form empties the cart on redirect.
   if (!customer) return { error: "Tu sesión se cerró. Recargá la página e ingresá de nuevo: tu carrito queda guardado." };
+  if (customer.status !== "active") return { error: "Tu cuenta no tiene acceso a la tienda. Escribinos si tenés dudas." };
   const text = (name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
   const name = text("name", 120);
   const email = customer.email;
@@ -68,10 +69,11 @@ export async function placeOrder(_: CheckoutState, form: FormData): Promise<Chec
   }
 }
 
-/** Sends the customer back to Mercado Pago for an order that is still unpaid. */
+/** Sends the customer back to Mercado Pago for one of their orders that is still unpaid. */
 export async function retryPayment(id: string) {
+  const customer = await requireStoreCustomer(`/pedido/${id}`);
   const order = await getOrder(id);
-  if (order?.status !== "pending_payment") redirect(`/pedido/${id}`);
+  if (order?.customerId !== customer.id || order.status !== "pending_payment") redirect(`/pedido/${id}`);
   let url: string;
   try {
     url = await mercadoPagoUrl(order);

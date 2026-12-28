@@ -21,16 +21,6 @@ export async function checkPassword(password: string, stored: string) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-// No commas, quotes or brackets: the address goes straight into the mail "to" header.
-export function validEmail(email: string) {
-  return /^[^\s@,;<>"'()]+@[^\s@,;<>"'()]+\.[^\s@,;<>"'()]+$/.test(email);
-}
-
-export function validPhone(phone: string) {
-  const digits = phone.replace(/\D/g, "").length;
-  return digits >= 8 && digits <= 15;
-}
-
 export const minPasswordLength = 8;
 
 export function passwordError(password: string) {
@@ -39,7 +29,12 @@ export function passwordError(password: string) {
 }
 
 /** Where to go after signing in: only paths of this site, never another host. */
-export function safeReturn(path: unknown) {
+export function safeReturn(path: unknown, fallback = "/cuenta") {
   const value = String(path ?? "");
-  return value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : "/cuenta";
+  const site = "http://sitio";
+  if (!value.startsWith("/") || !URL.canParse(value, site)) return fallback;
+  // Read it the way the browser will: "/\\malo.com" and "/<tab>/malo.com" are another host.
+  const url = new URL(value, site);
+  const target = url.pathname + url.search;
+  return url.origin === site && !target.startsWith("//") ? target : fallback;
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getContact, getTransferDetails } from "../../../business";
 import { formatPrice } from "../../../content";
+import { currentCustomer } from "../../../customers";
 import { getOrder, statusLabels, type Order } from "../../../orders";
 import { syncOrderPayment } from "../../../payments";
 import { ActionLink, Icon, SectionLabel } from "../../../ui";
@@ -28,12 +29,14 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params;
   const query = await searchParams;
   let order = await getOrder(id);
-  if (!order) notFound();
-  // Don't wait for the webhook: an unpaid order asks Mercado Pago whether it was paid.
-  if (order.status === "pending_payment") {
+  // Don't wait for the webhook: an unpaid order asks Mercado Pago whether it was paid. Before the session check, so a customer who comes back signed out still gets their payment recorded.
+  if (order?.status === "pending_payment") {
     await syncOrderPayment(order.id).catch((error) => console.error("[mercadopago]", error));
     order = (await getOrder(id)) ?? order;
   }
+  const customer = await currentCustomer();
+  if (!customer) redirect(`/cuenta?volver=${encodeURIComponent(`/pedido/${id}`)}`);
+  if (!order || order.customerId !== customer.id) notFound();
   const [contact, transferDetails] = await Promise.all([getContact(), getTransferDetails()]);
   const failed = query.status === "rejected" || query.collection_status === "rejected";
   const whatsapp = `${contact.whatsapp}?text=${encodeURIComponent(`Hola, envío el comprobante del pedido #${order.number}.`)}`;
@@ -72,7 +75,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {order.status === "pending_payment" && (
+          {order.status === "pending_payment" && customer.status === "active" && (
             <form action={retryPayment.bind(null, order.id)}>
               {query.pago === "error" && <p className="checkout-error" role="alert">Mercado Pago no respondió. Probá de nuevo en unos minutos.</p>}
               <button className="button button--amber" type="submit">Pagar con Mercado Pago <Icon name="arrow-dark" /></button>

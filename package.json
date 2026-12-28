@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test app/store.test.mjs"
+    "test": "node --test app/store.test.mjs",
+    "test:access": "node --test app/access.test.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

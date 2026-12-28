@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "../../../catalog";
 import { formatPrice } from "../../../content";
+import { requireStoreCustomer, storeCustomer } from "../../../customers";
 import { Animated } from "../../../design-motion";
 import { Breadcrumb } from "../../../page-parts";
 import { AddToCart, ProductGrid, ProductImage, StockBadge } from "../../../shop";
@@ -9,13 +10,9 @@ import { ActionLink, Icon, SectionLabel } from "../../../ui";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const revalidate = 300;
-
-export async function generateStaticParams() {
-  return (await getProducts()).map(({ id }) => ({ id }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  // Runs apart from the page: without this check, the name would leak in the title.
+  if (!(await storeCustomer())) return {};
   const { id } = await params;
   const product = await getProduct(id);
   return { title: product?.name, description: product?.description };
@@ -23,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { id } = await params;
+  await requireStoreCustomer(`/equipos/${id}`);
   const product = await getProduct(id);
   if (!product) notFound();
   const products = await getProducts();

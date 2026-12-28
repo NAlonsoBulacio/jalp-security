@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { requestRules, type AccessRequest, type CustomerStatus, type RequestField } from "../access-rules";
 import { getBusiness } from "../business";
 import { getProducts } from "../catalog";
 import { formatPrice, matchesSearch, type Product } from "../content";
-import { listCustomers } from "../customers";
+import { countPending, decisionLabels, getCustomer, searchCustomers, type CustomerRecord } from "../customers";
 import { listFeatured, listOrders, statusLabels, type Order, type OrderStatus } from "../orders";
 import { asset } from "../ui";
 import { changeStatus, isAdmin, login, logout, toggleFeatured } from "./actions";
 import { BusinessForm } from "./business-form";
 import { ConfirmButton } from "./confirm-button";
+import { CustomersPanel } from "./customers-panel";
 
 export const metadata: Metadata = { title: "Panel de pedidos", robots: { index: false } };
 
@@ -22,23 +24,29 @@ const filters: [label: string, status?: OrderStatus][] = [
   ["Cancelados", "cancelled"],
 ];
 
-const tabs: [label: string, view?: string][] = [["Pedidos"], ["Clientes", "clientes"], ["Productos", "productos"], ["Negocio", "negocio"]];
+const tabs: [label: string, view?: string][] = [["Pedidos"], ["Usuarios del e-commerce", "clientes"], ["Productos", "productos"], ["Negocio", "negocio"]];
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" });
 
-function Login({ error }: { error: boolean }) {
+function Login({ error, back }: { error?: string; back: string }) {
   return (
     <main className="admin admin-login">
       <form action={login} className="contact-form">
         <img src={asset("jalp-logo.png")} alt="JALP Security" width={118} height={60} />
         <h1>Panel de pedidos</h1>
+        <input type="hidden" name="volver" value={back} />
         <div className="contact-fields">
           <label className="checkout-wide">
+            <span>Tu nombre</span>
+            <input name="name" autoComplete="name" maxLength={80} required autoFocus aria-describedby="admin-name-help" />
+            <span className="form-note" id="admin-name-help">Queda registrado en las aprobaciones que hagas.</span>
+          </label>
+          <label className="checkout-wide">
             <span>Contraseña</span>
-            <input name="password" type="password" autoComplete="current-password" required autoFocus />
+            <input name="password" type="password" autoComplete="current-password" required />
           </label>
         </div>
-        {error && <p className="checkout-error" role="alert">Contraseña incorrecta.</p>}
+        {error && <p className="checkout-error" role="alert">{error}</p>}
         <button className="button button--dark" type="submit">Entrar</button>
       </form>
     </main>
@@ -145,47 +153,102 @@ async function ProductsView({ query, page }: { query: string; page: number }) {
   );
 }
 
-async function CustomersView({ query }: { query: string }) {
-  const customers = await listCustomers();
-  const results = customers.filter((customer) => matchesSearch(`${customer.name} ${customer.email} ${customer.phone}`, query));
+const customerFilters: [label: string, status?: CustomerStatus][] = [
+  ["Todos"], ["Pendientes", "pending"], ["Falta activar", "invited"], ["Activas", "active"], ["Rechazadas", "rejected"], ["Suspendidas", "suspended"],
+];
+
+function toRow(customer: CustomerRecord) {
+  const { id, name, email, phone, status } = customer;
+  const mailFailed = (status === "invited" || status === "active") && !customer.accessMailAt;
+  return { id, name, email, phone, status, mailFailed, date: dateFormat.format(customer.createdAt), purchases: customer.orders > 0 ? `${customer.orders} ${customer.orders === 1 ? "pedido" : "pedidos"}, ${formatPrice(customer.spent)} pagado` : "" };
+}
+
+function CustomerDetail({ customer }: { customer: CustomerRecord }) {
+  const { name, email, phone, profile } = customer;
+  const values: Partial<AccessRequest> = { ...profile, email, phone };
+  const fields = (Object.keys(requestRules) as RequestField[]).filter((field) => values[field] !== undefined);
+  const isRequest = Boolean(profile.dni);
+  return (
+    <>
+      {!isRequest && <p className="form-note">Se registró antes de que existieran las solicitudes, por eso no tiene DNI ni domicilio.</p>}
+      <dl className="spec-list">
+        {!isRequest && <div><dt>Nombre</dt><dd>{name}</dd></div>}
+        {fields.map((field) => <div key={field}><dt>{requestRules[field].label}</dt><dd>{values[field] || "Sin completar"}</dd></div>)}
+        <div><dt>{isRequest ? "Fecha de solicitud" : "Fecha de registro"}</dt><dd>{dateFormat.format(customer.createdAt)}</dd></div>
+        <div><dt>Última decisión</dt><dd>{customer.decision && customer.decidedAt ? `${decisionLabels[customer.decision]}, ${dateFormat.format(customer.decidedAt)}` : "Todavía no se revisó"}</dd></div>
+        {customer.decidedBy && <div><dt>Responsable</dt><dd>{customer.decidedBy}</dd></div>}
+      </dl>
+    </>
+  );
+}
+
+async function CustomersView({ query, status, page, id }: { query: string; status?: CustomerStatus; page: number; id?: string }) {
+  let found: Awaited<ReturnType<typeof searchCustomers>>;
+  try {
+    if (id) {
+      const customer = await getCustomer(id);
+      return (
+        <section className="admin-section" aria-label="Detalle del usuario">
+          <a className="admin-back" href="/admin?ver=clientes">Volver al listado</a>
+          {customer ? <CustomersPanel rows={[toRow(customer)]} detail><CustomerDetail customer={customer} /></CustomersPanel>
+            : <p className="body-copy">No encontramos esta cuenta.</p>}
+        </section>
+      );
+    }
+    found = await searchCustomers({ query, status, page });
+  } catch (error) {
+    console.error("[admin] no se pudieron leer los usuarios", error);
+    return <p className="checkout-error" role="alert">No pudimos leer los usuarios. Probá de nuevo en unos minutos.</p>;
+  }
+  const href = (changes: Record<string, string | undefined>) => {
+    const params = Object.entries({ ver: "clientes", estado: status, q: query, ...changes }).filter((entry): entry is [string, string] => Boolean(entry[1]));
+    return `/admin?${new URLSearchParams(params)}`;
+  };
   return (
     <section className="admin-section" aria-labelledby="customers-title">
-      <h2 id="customers-title">Clientes registrados ({customers.length})</h2>
+      <h2 id="customers-title">{status ? customerFilters.find(([, value]) => value === status)?.[0] : "Todos los usuarios"} ({found.total})</h2>
+      <nav className="chip-list" aria-label="Filtrar usuarios">
+        {customerFilters.map(([label, value]) => (
+          <a key={label} className="chip admin-chip" href={href({ estado: value })} aria-current={value === status ? "page" : undefined}>{label}</a>
+        ))}
+      </nav>
       <form className="catalog-search" action="/admin">
         <input type="hidden" name="ver" value="clientes" />
+        {status && <input type="hidden" name="estado" value={status} />}
         <label>
-          <span className="sr-only">Buscar clientes</span>
-          <input type="search" name="q" defaultValue={query} placeholder="Buscar por nombre, correo o teléfono y apretá Enter" />
+          <span className="sr-only">Buscar usuarios</span>
+          <input type="search" name="q" defaultValue={query} placeholder="Buscar por nombre, correo o DNI y apretá Enter" />
         </label>
       </form>
-      {results.length === 0 ? <p className="body-copy">{query ? `No hay clientes con «${query}».` : "Todavía no se registró nadie."}</p> : (
-        <ul className="admin-products">
-          {results.map((customer) => (
-            <li key={customer.id}>
-              <div>
-                <strong>{customer.name}</strong>
-                <span>
-                  <a href={`mailto:${customer.email}`}>{customer.email}</a> · <a href={`tel:${customer.phone}`}>{customer.phone}</a> · Alta {dateFormat.format(customer.createdAt)}
-                </span>
-              </div>
-              <span>{customer.orders} {customer.orders === 1 ? "pedido" : "pedidos"} · {formatPrice(customer.spent)} pagado</span>
-            </li>
-          ))}
-        </ul>
+      <CustomersPanel rows={found.customers.map(toRow)}>
+        <p className="body-copy">{query ? `No hay usuarios con «${query}».` : status ? "No hay usuarios en este estado." : "Todavía no hay solicitudes."}</p>
+      </CustomersPanel>
+      {found.pages > 1 && (
+        <nav className="pagination" aria-label="Páginas de usuarios">
+          {found.page > 1 ? <a className="chip" href={href({ pagina: String(found.page - 1) })}>Anterior</a> : <span />}
+          <span>Página {found.page} de {found.pages}</span>
+          {found.page < found.pages ? <a className="chip" href={href({ pagina: String(found.page + 1) })}>Siguiente</a> : <span />}
+        </nav>
       )}
     </section>
   );
 }
 
+const loginErrors: Record<string, string> = { "1": "Contraseña incorrecta.", "2": "Demasiados intentos. Esperá unos minutos y probá de nuevo." };
+
 export default async function AdminPage({ searchParams }: Props) {
   const query = await searchParams;
-  if (!(await isAdmin())) return <Login error={query.error === "1"} />;
+  if (!(await isAdmin())) {
+    const back = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+    return <Login error={loginErrors[String(query.error)]} back={String(back)} />;
+  }
 
   const view = tabs.find(([, value]) => value && value === query.ver)?.[1];
   const productsView = view === "productos";
   const status = filters.find(([, value]) => value && value === query.estado)?.[1];
   const orders = view ? [] : await listOrders(status);
   const smartock = Boolean(process.env.SMARTOCK_API_KEY);
+  const pending = await countPending();
 
   return (
     <main className="admin">
@@ -194,13 +257,16 @@ export default async function AdminPage({ searchParams }: Props) {
         <h1>{tabs.find(([, value]) => value === view)?.[0]}</h1>
         <nav className="admin-tabs" aria-label="Secciones del panel">
           {tabs.map(([label, value]) => (
-            <a key={label} href={value ? `/admin?ver=${value}` : "/admin"} aria-current={value === view ? "page" : undefined}>{label}</a>
+            <a key={label} href={value ? `/admin?ver=${value}` : "/admin"} aria-current={value === view ? "page" : undefined}>
+              {label}{value === "clientes" && pending > 0 && <span className="admin-count" aria-label={`${pending} ${pending === 1 ? "pendiente" : "pendientes"}`}>{pending}</span>}
+            </a>
           ))}
         </nav>
         <form action={logout}><button className="button button--outline button--compact" type="submit">Salir</button></form>
       </header>
       {productsView ? <ProductsView query={typeof query.q === "string" ? query.q : ""} page={Number(query.pagina) || 1} />
-        : view === "clientes" ? <CustomersView query={typeof query.q === "string" ? query.q : ""} />
+        : view === "clientes" ? <CustomersView query={typeof query.q === "string" ? query.q.slice(0, 100) : ""} page={Number(query.pagina) || 1}
+            status={customerFilters.find(([, value]) => value && value === query.estado)?.[1]} id={typeof query.usuario === "string" ? query.usuario : undefined} />
         : view === "negocio" ? <BusinessForm business={await getBusiness()} /> : <>
       <nav className="chip-list" aria-label="Filtrar pedidos">
         {filters.map(([label, value]) => (

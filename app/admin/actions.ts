@@ -6,11 +6,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { saveBusiness } from "../business";
 import { businessDefaults, parseBusiness, type BusinessInfo } from "../content";
+import { decideAccess, getCustomer, isDecision, sendAccessMail, type Customer } from "../customers";
+import { tooMany } from "../limits";
 import { notify } from "../mail";
 import { getOrder, setFeatured, updateStatus, type OrderStatus } from "../orders";
 import { orderPaid, recordSale, undoSale } from "../payments";
 
 const cookieName = "jalp-admin";
+// Everyone shares ADMIN_PASSWORD, so the name each person gives when signing in is what tells who took a decision.
+const nameCookie = "jalp-admin-nombre";
 
 // The session cookie is an HMAC of the password: changing ADMIN_PASSWORD signs everyone out.
 function sessionToken() {
@@ -29,18 +33,24 @@ export async function isAdmin() {
   return Boolean(token && cookie && same(cookie, token));
 }
 
-// shortcut: no rate limit on login attempts; use a long password, or add one if the panel gets attacked.
 export async function login(form: FormData) {
   const token = sessionToken();
-  if (!token || !same(String(form.get("password") ?? ""), process.env.ADMIN_PASSWORD ?? "")) redirect("/admin?error=1");
-  (await cookies()).set(cookieName, token, {
-    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: 60 * 60 * 24 * 7,
-  });
-  redirect("/admin");
+  // The panel address they wanted, without the domain: an email may link to a request.
+  const back = new URLSearchParams(String(form.get("volver") ?? ""));
+  back.delete("error");
+  if (await tooMany("admin")) redirect(`/admin?${back}&error=2`);
+  if (!token || !same(String(form.get("password") ?? ""), process.env.ADMIN_PASSWORD ?? "")) redirect(`/admin?${back}&error=1`);
+  const options = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin", maxAge: 60 * 60 * 24 * 7 } as const;
+  const store = await cookies();
+  store.set(cookieName, token, options);
+  store.set(nameCookie, String(form.get("name") ?? "").trim().slice(0, 80), options);
+  redirect(`/admin?${back}`);
 }
 
 export async function logout() {
-  (await cookies()).delete({ name: cookieName, path: "/admin" });
+  const store = await cookies();
+  store.delete({ name: cookieName, path: "/admin" });
+  store.delete({ name: nameCookie, path: "/admin" });
   redirect("/admin");
 }
 
@@ -72,8 +82,43 @@ export async function changeStatus(form: FormData) {
 export async function toggleFeatured(form: FormData) {
   if (!(await isAdmin())) redirect("/admin");
   await setFeatured(String(form.get("id")).slice(0, 100), form.get("featured") === "1");
-  revalidatePath("/");
   revalidatePath("/admin");
+}
+
+export type CustomerActionState = { message?: string; error?: string };
+
+/** Emails an approved customer and says how it went, for the panel. */
+async function mailResult(customer: Customer, done: string): Promise<CustomerActionState> {
+  if (await sendAccessMail(customer)) return { message: `${customer.name}: ${done}` };
+  return { error: `${customer.name} tiene el acceso aprobado, pero no pudimos enviarle el correo. Reintentalo con el botón de reenviar.` };
+}
+
+export async function manageCustomer(_: CustomerActionState, form: FormData): Promise<CustomerActionState> {
+  if (!(await isAdmin())) redirect("/admin");
+  const id = String(form.get("id"));
+  const action = String(form.get("action"));
+  const stale = { error: "Esta cuenta ya cambió de estado. No hicimos ningún cambio: revisá los datos actualizados." };
+  try {
+    if (action === "mail") {
+      const customer = await getCustomer(id);
+      if (customer?.status !== "invited" && customer?.status !== "active") return stale;
+      if (await tooMany("resend", id)) return { error: `Ya le reenviaste varios correos a ${customer.name}. Esperá una hora.` };
+      return await mailResult(customer, "le reenviamos el correo.");
+    }
+    if (!isDecision(action)) return stale;
+    const customer = await decideAccess(id, action, (await cookies()).get(nameCookie)?.value || "Sin identificar");
+    if (!customer) return stale;
+    if (customer.status === "rejected") return { message: `${customer.name}: solicitud rechazada.` };
+    if (customer.status === "suspended") return { message: `${customer.name}: acceso suspendido. Cerramos sus sesiones.` };
+    return await mailResult(customer, customer.status === "invited"
+      ? "acceso aprobado. Le enviamos el enlace para crear su contraseña."
+      : "acceso habilitado. Le avisamos por correo que ya puede ingresar.");
+  } catch (error) {
+    console.error("[admin] no se pudo actualizar la cuenta", error);
+    return { error: "No pudimos hacer el cambio. Probá de nuevo en unos minutos." };
+  } finally {
+    revalidatePath("/admin");
+  }
 }
 
 export type BusinessFormState = { values: BusinessInfo; error?: string; saved?: boolean };

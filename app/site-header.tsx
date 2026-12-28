@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { logout } from "./(site)/cuenta/actions";
 import { useContact } from "./contact-context";
 import { contactHref, navigationFor } from "./content";
 import { SupportLink } from "./contact-form";
@@ -18,7 +19,7 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
 
 const menuOrder = [0, 1, 2, 3, 5, 4];
 
-export function SiteHeader() {
+export function SiteHeader({ customerName }: { customerName?: string }) {
   const contact = useContact();
   const pathname = usePathname();
   const navigation = navigationFor(pathname);
@@ -40,7 +41,8 @@ export function SiteHeader() {
           <div className="utility-details">
             <a className="utility-desktop" href={contact.maps}>{contact.address}</a>
             <span className="utility-desktop">{contact.hours}</span>
-            <a className="utility-desktop" href="/cuenta" aria-current={current("/cuenta")}>Mi cuenta</a>
+            <a className="utility-desktop" href="/cuenta" aria-current={current("/cuenta")}>{customerName ? `Hola, ${customerName}` : "Mi cuenta"}</a>
+            {customerName && <form className="utility-desktop" action={logout}><button type="submit">Cerrar sesión</button></form>}
             <SupportLink />
           </div>
         </div>
@@ -87,7 +89,8 @@ export function SiteHeader() {
               </a>
             );
           })}
-          <a href="/cuenta" onClick={closeMenu} aria-current={current("/cuenta")}>Mi cuenta<Icon name="menu-arrow" /></a>
+          <a href="/cuenta" onClick={closeMenu} aria-current={current("/cuenta")}>{customerName ? `Mi cuenta: ${customerName}` : "Mi cuenta"}<Icon name="menu-arrow" /></a>
+          {customerName && <form action={logout}><button type="submit" onClick={closeMenu}>Cerrar sesión</button></form>}
         </nav>
         <div className="mobile-menu-contact">
           <ActionLink href={cta} onClick={closeMenu}>Pedir asesoramiento</ActionLink>
